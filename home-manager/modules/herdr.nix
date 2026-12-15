@@ -101,6 +101,22 @@ let
     rev = "cac2ee1bacdcfb9a7c6bcf9e05f09b8196c55f55";
     hash = "sha256-0Wy+Iy/gYMSBrMOzjzE+1Zi57S2DPKHZVBmnXZdQxFo=";
   };
+  herdrAppSettings = pkgs.writeText "herdr-app-settings.json" (
+    builtins.toJSON {
+      zoom = 1;
+      theme = "gruvbox";
+      appearance = "dark";
+      sounds = {
+        enabled = true;
+      };
+      font_ligatures = false;
+      terminal_line_height = 1;
+      terminal_cell_width = 1;
+      terminal_scroll_speed = 1;
+      minimum_contrast = 1;
+      font_size = 15;
+    }
+  );
 in
 {
   home.packages = [ review projectLayout workflow ghDash ];
@@ -141,6 +157,43 @@ in
       fi
     ''
   );
+  # Keep settings.json writable (0600) while enforcing Nix UI defaults, and seed
+  # the "dev" layout in shared.json when no layout has been selected yet.
+  home.activation.ensureHerdrAppDefaults = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    if [ "$(id -u)" -ne 0 ]; then
+      herdr_app_dir="${config.home.homeDirectory}/.config/herdr-app"
+      settings_file="$herdr_app_dir/settings.json"
+      shared_file="$herdr_app_dir/shared.json"
+      run mkdir -p "$herdr_app_dir"
+
+      if [ -L "$settings_file" ]; then
+        run rm -f "$settings_file"
+      fi
+      if [ -f "$settings_file" ] && ${pkgs.jq}/bin/jq -e 'type == "object"' "$settings_file" >/dev/null 2>&1; then
+        settings_tmp="$(mktemp)"
+        ${pkgs.jq}/bin/jq -s '.[0] * .[1]' "$settings_file" "${herdrAppSettings}" > "$settings_tmp"
+        run install -m 600 "$settings_tmp" "$settings_file"
+        rm -f "$settings_tmp"
+      else
+        run install -m 600 "${herdrAppSettings}" "$settings_file"
+      fi
+
+      if [ -L "$shared_file" ]; then
+        run rm -f "$shared_file"
+      fi
+      if [ ! -e "$shared_file" ]; then
+        shared_tmp="$(mktemp)"
+        printf '{"layout":"dev"}\n' > "$shared_tmp"
+        run install -m 600 "$shared_tmp" "$shared_file"
+        rm -f "$shared_tmp"
+      elif ${pkgs.jq}/bin/jq -e 'type == "object" and ((.layout // "") == "")' "$shared_file" >/dev/null 2>&1; then
+        shared_tmp="$(mktemp)"
+        ${pkgs.jq}/bin/jq '.layout = "dev"' "$shared_file" > "$shared_tmp"
+        run install -m 600 "$shared_tmp" "$shared_file"
+        rm -f "$shared_tmp"
+      fi
+    fi
+  '';
 
   # Herdr.app (desktop): a "dev" layout (clone of the shipped "main") whose
   # top bar is the dev-status mod. The mod draws the agent states and the

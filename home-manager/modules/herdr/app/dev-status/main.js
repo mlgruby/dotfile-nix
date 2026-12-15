@@ -196,9 +196,9 @@ export default class DevStatus extends View {
   }
 
   refresh(cx) {
-    // In the background (another app in front) the window may still show:
-    // refresh once a minute there, not every tick.
-    if (this.busy || (!window().active && this.runs.length && Date.now() - (this.ranAt ?? 0) < IDLE_REFRESH_MS)) return;
+    // In the background (another app in front) or before the window attaches,
+    // keep the last bar up to IDLE_REFRESH_MS instead of refreshing every tick.
+    if (this.busy || (!window()?.active && this.runs.length && Date.now() - (this.ranAt ?? 0) < IDLE_REFRESH_MS)) return;
     this.busy = true;
     this.ranAt = Date.now();
     const before = JSON.stringify([this.runs, this.error]);
