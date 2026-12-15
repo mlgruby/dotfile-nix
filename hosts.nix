@@ -13,7 +13,7 @@
     };
 
     personal = {
-      username = "satya";
+      username = "satyasheel";
       hostname = "satya-pmbp";
       profile = "personal";
     };
