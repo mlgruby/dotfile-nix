@@ -15,7 +15,8 @@
 #
 # Shortcuts:
 # - Command + Shift + 4     -> Capture screenshot to file + clipboard
-# - Command + Shift + Enter -> Ghostty (Terminal)
+# - Command + Shift + Enter -> Herdr (Herdr.app; passes through inside Herdr for pane.zoom)
+# - Command + Shift + U     -> Ghostty (Terminal)
 # - Command + Shift + I     -> IntelliJ IDEA
 # - Command + Shift + P     -> PyCharm
 # - Command + Shift + S     -> Slack
@@ -34,13 +35,11 @@
 # Note:
 # - Requires Karabiner-Elements to be installed via Homebrew casks
 # - Configuration stored in ~/.config/karabiner/
-{ lib, ... }:
-{
-  # Karabiner Complete Configuration
-  # Sets up configuration with custom modifications included
-  home.file.".config/karabiner/karabiner.json" = {
-    force = true; # Skip backup - we're managing this file declaratively
-    text = builtins.toJSON {
+# - Written as a regular writable file (0600) via activation because Karabiner refuses symlinks
+{ lib, pkgs, ... }:
+let
+  karabinerConfig = pkgs.writeText "karabiner.json" (
+    builtins.toJSON {
       global = {
         check_for_updates_on_startup = true;
         show_in_menu_bar = true;
@@ -86,12 +85,41 @@
                 ];
               }
               {
-                description = "Open Ghostty with Command + Shift + Enter";
+                description = "Open Herdr with Command + Shift + Enter (unless already focused)";
+                manipulators = [
+                  {
+                    type = "basic";
+                    conditions = [
+                      {
+                        type = "frontmost_application_unless";
+                        bundle_identifiers = [ "^dev\\.herdr\\.app$" ];
+                      }
+                    ];
+                    from = {
+                      key_code = "return_or_enter";
+                      modifiers = {
+                        mandatory = [
+                          "command"
+                          "shift"
+                        ];
+                        optional = [ "any" ];
+                      };
+                    };
+                    to = [
+                      {
+                        shell_command = "osascript -e 'tell application \"Herdr\" to activate'";
+                      }
+                    ];
+                  }
+                ];
+              }
+              {
+                description = "Open Ghostty with Command + Shift + U";
                 manipulators = [
                   {
                     type = "basic";
                     from = {
-                      key_code = "return_or_enter";
+                      key_code = "u";
                       modifiers = {
                         mandatory = [
                           "command"
@@ -344,6 +372,16 @@
           };
         }
       ];
-    };
-  };
+    }
+  );
+in
+{
+  home.activation.ensureKarabinerConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    mkdir -p "$HOME/.config/karabiner"
+    chmod 700 "$HOME/.config/karabiner"
+    if [ -L "$HOME/.config/karabiner/karabiner.json" ]; then
+      rm -f "$HOME/.config/karabiner/karabiner.json"
+    fi
+    install -m 600 "${karabinerConfig}" "$HOME/.config/karabiner/karabiner.json"
+  '';
 }

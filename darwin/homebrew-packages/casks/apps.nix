@@ -5,6 +5,7 @@
 [
   "bitwarden"
   "brave-browser"
+  "chatgpt"
   # "claude"
   # "antigravity"
   # "antigravity-ide"
