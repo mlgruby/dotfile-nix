@@ -124,7 +124,8 @@ sudo darwin-rebuild switch \
   --flake ".#$target_host" \
   --option sandbox relaxed \
   --option connect-timeout "${NIX_CONNECT_TIMEOUT:-15}" \
-  --option download-attempts "${NIX_DOWNLOAD_ATTEMPTS:-5}" \
+  --option download-attempts "${NIX_DOWNLOAD_ATTEMPTS:-15}" \
+  --option http-connections "${NIX_HTTP_CONNECTIONS:-10}" \
   "${extra_args[@]}"
 
 new_system="$(readlink -f /run/current-system 2>/dev/null || true)"

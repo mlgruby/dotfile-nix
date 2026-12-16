@@ -56,7 +56,7 @@ aliases/
 - Claude Code: `cc`, `ccc`, `ccr`
 - Antigravity: `ag`, `agc`, `agr` (fuzzy session resume)
 - Codex: `cx`, `cxr`
-- Pi Coding Agent: `pil`, `pig`, `pib`, `pic`, `pir`
+- Pi Coding Agent: `pi`, `pir`
 - AI Agent Usage Reports: `cau-t`, `cau-w`, `cau-m`, `cau-tt`, `cau-wt`, `cau-mt`, `cau-s`, `cau-cc`, `cau-cx`, `cau-ag`, `cau-pi`, `cau-b`
 - Tmux: `tn`, `ta`, `tk`, `t`
 - FZF: `fe`, `fcd`, `fif`, `fkill`
@@ -88,13 +88,11 @@ aliases/
 
 ### Pi Coding Agent
 
-Pi custom local model configuration is managed at `~/.pi/agent/models.json`.
+Pi configuration and custom model providers are managed at `~/.pi/agent/settings.json` and `~/.pi/agent/models.json`.
 
 | Alias | Description | Example |
 |-------|-------------|---------|
-| `pil` | Run Pi against LM Studio's local Gemma 4 model | `pil` |
-| `pig` | Short Gemma shorthand for the same LM Studio model | `pig "review this change"` |
-| `pib` | Run Pi against Anthropic Claude Sonnet through Amazon Bedrock | `pib` |
+| `pir` | Resume a Pi Coding Agent session | `pir` |
 
 ## Interactive Aliases (FZF-powered)
 

@@ -155,7 +155,7 @@ quota_value() {
   fi
 }
 
-read_codex_weekly_window() {
+read_codex_windows() {
   # Codex exposes this through its local app-server JSON-RPC protocol. It is
   # an account read only: no agent turn is started and no quota is consumed.
   python3 - <<'PY'
@@ -206,11 +206,8 @@ try:
         elif message.get("id") == 2:
             result = message.get("result", {})
             limits = result.get("rateLimitsByLimitId", {}).get("codex") or result.get("rateLimits", {})
-            for window in (limits.get("primary"), limits.get("secondary"), limits.get("tertiary")):
-                if window and window.get("windowDurationMins") == 10080:
-                    print(json.dumps(window))
-                    raise SystemExit(0)
-            raise SystemExit(1)
+            print(json.dumps([limits[key] for key in ("primary", "secondary", "tertiary") if limits.get(key)]))
+            break
 finally:
     if process.poll() is None:
         process.terminate()
@@ -219,6 +216,24 @@ finally:
         except subprocess.TimeoutExpired:
             process.kill()
 PY
+}
+
+format_codex_quota() {
+  local windows="$1" duration="$2" label="$3" reset_horizon="$4"
+  local used reset remaining color="$MUTED" value="--"
+  IFS=$'\t' read -r used reset < <(
+    jq -r --argjson duration "$duration" '
+      first(.[] | select(.windowDurationMins == $duration) |
+        [(.usedPercent // .used_percent), (.resetsAt // .resets_at // "")] |
+        select(.[0] | type == "number")) | @tsv
+    ' <<< "$windows"
+  ) || true
+  if [ -n "$used" ]; then
+    remaining=$((100 - ${used%%.*}))
+    color=$(quota_color "$remaining")
+    value=$(quota_value "$remaining" "$reset" "$reset_horizon")
+  fi
+  printf '#[fg=#ebdbb2]%s:#[fg=%s]%s#[fg=#ebdbb2]' "$label" "$color" "$value"
 }
 
 read_agy_usage() {
@@ -289,14 +304,14 @@ read_claude_cost() {
 
 update_cache() {
   local openai_logo gemini_logo claude_logo
-  local cx_color agy_5h_color agy_week_color cc_color
-  local codex_window codex_used codex_reset codex_rem codex_value codex_str
+  local agy_5h_color agy_week_color cc_color
+  local codex_windows codex_str
   local agy_json agy_5h_window agy_w_window agy_argon_window
   local gemini_5h_used gemini_5h_reset gemini_w_used gemini_w_reset
   local argon_used argon_reset argon_str
   local g5h_rem gw_rem g5h_value gw_value agy_str
   local claude_cost claude_str full_status
-  local codex_num g5h_num gw_num
+  local g5h_num gw_num
 
   # JetBrains Mono Nerd Font Mono glyphs: Codicons provide the official
   # OpenAI/Claude marks; Antigravity has no dedicated glyph, so use Google.
@@ -304,20 +319,8 @@ update_cache() {
   gemini_logo="#[fg=#4285f4] "
   claude_logo="#[fg=#d97757] "
 
-  # Codex only has a weekly limit; read its native local rate-limit telemetry.
-  codex_window=$(read_codex_weekly_window)
-  codex_used=$(echo "$codex_window" | jq -r '.used_percent // .usedPercent // empty' 2>/dev/null || true)
-  codex_reset=$(echo "$codex_window" | jq -r '.resets_at // .resetsAt // empty' 2>/dev/null || true)
-  if [ -n "$codex_used" ] && [ "$codex_used" != "null" ]; then
-    codex_num=$(echo "$codex_used" | awk '{print int($1)}')
-    codex_rem=$(( 100 - codex_num ))
-    cx_color=$(quota_color "$codex_rem")
-    # Weekly capacity is worth surfacing before it expires unused.
-    codex_value=$(quota_value "$codex_rem" "$codex_reset" 129600)
-    codex_str="${openai_logo}#[fg=#ebdbb2]W:#[fg=${cx_color}]${codex_value}#[fg=#ebdbb2]"
-  else
-    codex_str="${openai_logo}#[fg=#ebdbb2]W:#[fg=${MUTED}]--#[fg=#ebdbb2]"
-  fi
+  codex_windows=$(read_codex_windows || true)
+  codex_str="${openai_logo}$(format_codex_quota "$codex_windows" 300 5h 3600) $(format_codex_quota "$codex_windows" 10080 W 129600)"
 
   # Fetch Antigravity's Gemini quota directly from its native usage command in one jq pass.
   agy_json=$(read_agy_usage)
@@ -413,6 +416,6 @@ tmux_status_collect_codexbar() {
   if [ -f "$CACHE_FILE" ]; then
     codexbar_status=$(< "$CACHE_FILE")
   else
-    codexbar_status="#[fg=#10a37f]CX #[fg=#ebdbb2]W:#[fg=${MUTED}]--#[fg=#ebdbb2] │ #[fg=#4285f4]AGY #[fg=${MUTED}]--#[fg=#ebdbb2] │ #[fg=#d97757]CC #[fg=${GREEN}]\$0.00#[fg=#ebdbb2]"
+    codexbar_status="#[fg=#10a37f]CX $(format_codex_quota '[]' 300 5h 3600) $(format_codex_quota '[]' 10080 W 129600) │ #[fg=#4285f4]AGY #[fg=${MUTED}]--#[fg=#ebdbb2] │ #[fg=#d97757]CC #[fg=${GREEN}]\$0.00#[fg=#ebdbb2]"
   fi
 }

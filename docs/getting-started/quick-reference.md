@@ -227,7 +227,7 @@ cshot           # Copy latest screenshot path to clipboard
 cc / ccr / ccc  # Claude Code (new / resume / continue)
 ag / agr / agc  # Antigravity (open / fzf resume / chat)
 cx / cxr        # Codex (new / resume)
-pil / pig / pib # Pi Coding Agent (local / Gemini / Bedrock)
+pi / pir        # Pi Coding Agent (new / resume)
 
 # AI Usage Reports
 cau-t           # Today's token & cost breakdown

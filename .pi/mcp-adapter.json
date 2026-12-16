@@ -1,0 +1,11 @@
+{
+  "settings": {
+    "toolPrefix": "mcp",
+    "requestTimeoutMs": 30000
+  },
+  "mcpServers": {
+    "graphify-local": {
+      "lifecycle": "eager"
+    }
+  }
+}

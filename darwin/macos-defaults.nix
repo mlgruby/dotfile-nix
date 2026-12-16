@@ -1,4 +1,8 @@
-{ ... }:
+{
+  lib,
+  userConfig,
+  ...
+}:
 {
   # macOS System Defaults - Minimal configuration with only verified options
 
@@ -82,8 +86,38 @@
           gregorian = 2; # Monday
         };
       };
+      "com.apple.finder" = {
+        # Ensure Finder search windows also open in Column view.
+        FXPreferredSearchViewStyle = "clmv";
+      };
     };
   };
+
+  # Clear per-folder .DS_Store overrides so Finder enforces FXPreferredViewStyle ("clmv")
+  # across all directories on rebuild.
+  system.activationScripts.postActivation.text = lib.mkAfter ''
+    if [[ ! -v DRY_RUN ]]; then
+      user_home="/Users/${userConfig.username}"
+      removed_ds_store=0
+      if [[ -d "$user_home" ]]; then
+        while IFS= read -r -d "" ds_store; do
+          rm -f "$ds_store"
+          removed_ds_store=1
+        done < <(
+          find "$user_home" \
+            \( -path "$user_home/Library" -o -path "$user_home/.Trash" -o -path "$user_home/.cache" -o -name ".git" -o -name "node_modules" \) -prune \
+            -o -name ".DS_Store" -print0 2>/dev/null || true
+        )
+      fi
+      if [[ -w /Applications/.DS_Store ]]; then
+        rm -f /Applications/.DS_Store
+        removed_ds_store=1
+      fi
+      if [[ "$removed_ds_store" -eq 1 ]]; then
+        sudo --user=${lib.escapeShellArg userConfig.username} killall Finder 2>/dev/null || true
+      fi
+    fi
+  '';
 
   # 🇬🇧 UK-SPECIFIC NOTES:
   # The following are owned declaratively above:
