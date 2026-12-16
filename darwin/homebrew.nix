@@ -11,7 +11,16 @@ let
   profileName = userConfig.profile or "personal";
   common = import ./profiles/common.nix;
   profile = import (./profiles + "/${profileName}.nix");
-  taps = homebrewLib.composeList common.taps profile.extraTaps profile.removeTaps;
+  taps = builtins.map (
+    tap:
+    if builtins.isString tap then
+      {
+        name = tap;
+        trusted = true;
+      }
+    else
+      tap
+  ) (homebrewLib.composeList common.taps profile.extraTaps profile.removeTaps);
   brews = homebrewLib.composeList common.brews profile.extraBrews profile.removeBrews;
   casks = homebrewLib.composeList common.casks profile.extraCasks profile.removeCasks;
 in

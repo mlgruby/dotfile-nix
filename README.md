@@ -416,7 +416,7 @@ rc        # Re-run last command and copy output to clipboard
 cc / ccr  # Claude Code (new / resume)
 ag / agr  # Antigravity (open / fzf resume)
 cx / cxr  # Codex (new / resume)
-pil / pig # Pi Coding Agent (local / Gemini)
+pi / pir  # Pi Coding Agent (new / resume)
 cau-t     # AI token & cost usage report (today)
 
 # Herdr.app review and task workflow

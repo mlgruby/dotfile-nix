@@ -104,7 +104,7 @@ let
   herdrAppSettings = pkgs.writeText "herdr-app-settings.json" (
     builtins.toJSON {
       zoom = 1;
-      theme = "gruvbox";
+      theme = "gruvbox-hard";
       appearance = "dark";
       sounds = {
         enabled = true;
@@ -157,9 +157,8 @@ in
       fi
     ''
   );
-  # Keep settings.json writable (0600) while enforcing Nix UI defaults, and seed
-  # the "dev" layout in shared.json when no layout has been selected yet.
-  home.activation.ensureHerdrAppDefaults = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+  # Keep settings.json writable and select the Nix-managed layout after linking it.
+  home.activation.ensureHerdrAppDefaults = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     if [ "$(id -u)" -ne 0 ]; then
       herdr_app_dir="${config.home.homeDirectory}/.config/herdr-app"
       settings_file="$herdr_app_dir/settings.json"
@@ -181,12 +180,18 @@ in
       if [ -L "$shared_file" ]; then
         run rm -f "$shared_file"
       fi
-      if [ ! -e "$shared_file" ]; then
+      herdr_app_bin="/Applications/Herdr.app/Contents/MacOS/Herdr"
+      if ${pkgs.jq}/bin/jq -e '.layout == "dev"' "$shared_file" >/dev/null 2>&1; then
+        :
+      elif [ -S "$herdr_app_dir/herdr-app.sock" ] && [ -x "$herdr_app_bin" ] &&
+        run env HERDR_APP_HOME="$herdr_app_dir" "$herdr_app_bin" do layout.switch --name dev; then
+        :
+      elif [ ! -e "$shared_file" ]; then
         shared_tmp="$(mktemp)"
         printf '{"layout":"dev"}\n' > "$shared_tmp"
         run install -m 600 "$shared_tmp" "$shared_file"
         rm -f "$shared_tmp"
-      elif ${pkgs.jq}/bin/jq -e 'type == "object" and ((.layout // "") == "")' "$shared_file" >/dev/null 2>&1; then
+      elif ${pkgs.jq}/bin/jq -e 'type == "object"' "$shared_file" >/dev/null 2>&1; then
         shared_tmp="$(mktemp)"
         ${pkgs.jq}/bin/jq '.layout = "dev"' "$shared_file" > "$shared_tmp"
         run install -m 600 "$shared_tmp" "$shared_file"

@@ -62,12 +62,18 @@ nix flake update --flake "$DOTFILE_DIR/home-manager/agent-extras"
 nix flake update --flake "$DOTFILE_DIR"
 
 echo "Stage 2/5: running repository checks"
-nix develop --command ./scripts/testing/onboarding-smoke.sh \
+nix_network_opts=(
+  --option connect-timeout "${NIX_CONNECT_TIMEOUT:-15}"
+  --option download-attempts "${NIX_DOWNLOAD_ATTEMPTS:-15}"
+  --option http-connections "${NIX_HTTP_CONNECTIONS:-10}"
+)
+
+nix develop "${nix_network_opts[@]}" --command ./scripts/testing/onboarding-smoke.sh \
   --strict-shellcheck \
   --skip-flake-check
 
 echo "Stage 3/5: building every configured host"
-nix flake check --option sandbox relaxed
+nix flake check --option sandbox relaxed "${nix_network_opts[@]}"
 
 if [[ "$SKIP_HOMEBREW" -eq 0 ]]; then
   echo "Stage 4/5: updating Homebrew packages"

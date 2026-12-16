@@ -31,7 +31,7 @@ workstation automation.
 - `home-manager/modules/plugins.nix` - declarative skill/plugin installation into `~/.claude`, `~/.agents`, and `~/.gemini/config`.
 - `home-manager/modules/claude-code.nix` - declarative Claude Code configuration (`~/.claude/settings.json`, AWS Bedrock profile, statusline, MCPs) while using the native `~/.local/bin/claude` binary (`package = null`).
 - `home-manager/modules/antigravity.nix` - Google Antigravity CLI (`agy`) configuration and `agr` (`agy-resume`) picker.
-- `home-manager/modules/pi.nix` - Pi coding agent wrapper (`pil`, `pig`, `pib`) and local LLM configuration.
+- `home-manager/modules/pi.nix` - Pi coding agent (`pi`, `pir`) settings and model provider configuration.
 - `home-manager/modules/packages/development.nix` - includes `px0` interactive terminal code navigator (`nav`, `navo`, `px`), `ccusage`, `delta`, `pngpaste`, and CLI dev utilities.
 
 ## Aliases

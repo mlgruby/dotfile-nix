@@ -1,9 +1,8 @@
 # home-manager/aliases/dev-tools/agents.nix
 #
 # Aliases for interactive coding agents and agent CLIs.
-{ config, pkgs, ... }:
+{ pkgs, ... }:
 let
-  aws = config.programs.aws-sso;
   ccusageSummary = "${pkgs.python3}/bin/python3 ${../../scripts/ccusage-summary.py}";
 in
 {
@@ -11,10 +10,6 @@ in
   ccc = "claude --continue"; # Continue the latest Claude Code conversation
 
   # Pi Coding Agent
-  pil = "pi --provider lmstudio --model google/gemma-4-26b-a4b"; # Use Gemma 4 26B from LM Studio
-  pig = "pi --provider lmstudio --model google/gemma-4-26b-a4b"; # Gemma shorthand
-  pib = "AWS_PROFILE=${aws.profiles.default} AWS_REGION=${aws.region} pi --provider amazon-bedrock --model global.anthropic.claude-sonnet-5-5"; # Use Anthropic Claude Sonnet via Bedrock
-  pic = "pi --continue"; # Continue previous pi session
   pir = "pi --resume"; # Resume a pi session
 
   # Codex (OpenAI)

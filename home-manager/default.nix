@@ -223,6 +223,7 @@ in
     vim.enable = false; # DISABLED: Using Neovim instead
     firefox.enable = false; # DISABLED: Not our primary browser
     rofi.enable = false; # DISABLED: Linux launcher, unused on macOS
+    river.enable = false; # DISABLED: Linux Wayland compositor, unused on macOS
   };
 
   # Install shell helper scripts and profile-aware rebuild/update wrappers.

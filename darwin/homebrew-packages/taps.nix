@@ -3,7 +3,8 @@
 # Keep taps here when a formula or cask is not available from the default
 # Homebrew repositories.
 [
-  "grafana/grafana"
-  "nguyenphutrong/tap"
+  "fballiano/tap"
+  "nolight132/tap"
   "steipete/tap"
+  "weihyo/tap"
 ]

@@ -26,7 +26,8 @@
     # 5s is too aggressive for real-world cache DNS/network jitter and causes
     # rebuilds to fail even when the cache is healthy.
     connect-timeout = 15;
-    download-attempts = 5;
+    download-attempts = 15;
+    http-connections = 10;
     download-buffer-size = 536870912; # 512 MiB for large binary cache fetches
 
     # Substituters for binary cache (performance critical)
