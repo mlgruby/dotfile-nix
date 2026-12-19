@@ -5,7 +5,12 @@
 # Pi reads settings from ~/.pi/agent/settings.json and custom model providers
 # from ~/.pi/agent/models.json. Keep provider plumbing here so shell aliases
 # only select a provider/model and do not carry fragile JSON or endpoint details.
-{ pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   json = pkgs.formats.json { };
 
@@ -118,6 +123,7 @@ in
       defaultModel = "accounts/fireworks/models/deepseek-v4p1-flash-1214";
       defaultThinkingLevel = "medium";
       theme = "gruvbox";
+      tuiMode = "regular";
       # pi-mcp-adapter registers /mcp, so Pi's built-in MCP extension must stay off.
       extensions = [ "-builtin:mcp" ];
       packages = [
@@ -131,6 +137,12 @@ in
         "npm:@dietrichgebert/ponytail"
         "npm:pi-btw"
       ];
+    }
+    // lib.optionalAttrs config.programs.llmster.enable {
+      compaction.modelOverrides."lmstudio/${config.programs.llmster.defaultModel}" = {
+        reserveTokens = 16384;
+        keepRecentTokens = 16384;
+      };
     };
 
     models.providers = {
@@ -161,6 +173,34 @@ in
               supportsCacheControlOnTools = false;
               supportsLongCacheRetention = false;
               forceAdaptiveThinking = true;
+            };
+          }
+        ];
+      };
+    }
+    // lib.optionalAttrs config.programs.llmster.enable {
+      lmstudio = {
+        baseUrl = "http://${config.programs.llmster.bindAddress}:${toString config.programs.llmster.port}/v1";
+        api = "openai-completions";
+        apiKey = "lm-studio";
+        models = [
+          {
+            id = config.programs.llmster.defaultModel;
+            name = "Qwen4 35B-A3B MLX (Local)";
+            reasoning = true;
+            input = [ "text" ];
+            contextWindow = config.programs.llmster.defaultContextLength;
+            maxTokens = 8192;
+            cost = {
+              input = 0;
+              output = 0;
+              cacheRead = 0;
+              cacheWrite = 0;
+            };
+            compat = {
+              supportsDeveloperRole = false;
+              supportsReasoningEffort = true;
+              maxTokensField = "max_tokens";
             };
           }
         ];

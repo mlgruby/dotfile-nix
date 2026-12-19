@@ -64,7 +64,7 @@ project-local tooling.
 | | beekeeper-studio | ❌ | Homebrew cask |
 | **Browsers** | brave-browser | ❌ | Homebrew cask |
 | | google-chrome | ❌ | Homebrew cask |
-| **System Tools** | ghostty / alacritty | ✅ | Homebrew cask / Home Manager |
+| **System Tools** | ghostty | ✅ | Homebrew cask |
 | | karabiner-elements | ❌ | Homebrew cask, macOS integration |
 | | aerospace | ❌ | Homebrew cask, macOS integration |
 | **Productivity** | bitwarden | ❌ | Homebrew cask |

@@ -54,19 +54,29 @@ let
     }
   );
   ghDash = pkgs.gh-dash.overrideAttrs (old: {
-    patches = (old.patches or []) ++ [ ./herdr/gh-dash-mouse.patch ./herdr/gh-dash-markdown.patch ];
+    patches = (old.patches or [ ]) ++ [
+      ./herdr/gh-dash-mouse.patch
+      ./herdr/gh-dash-markdown.patch
+    ];
     postCheck = (old.postCheck or "") + ''
       go test ./internal/tui/components/sidebar ./internal/tui/markdown ./internal/tui
     '';
   });
   review = pkgs.writeShellApplication {
     name = "herdr-review";
-    runtimeInputs = [ pkgs.git pkgs.less config.programs.lazygit.package ];
+    runtimeInputs = [
+      pkgs.git
+      pkgs.less
+      config.programs.lazygit.package
+    ];
     text = builtins.readFile ./herdr/herdr-review.sh;
   };
   projectLayout = pkgs.writeShellApplication {
     name = "herdr-project-layout";
-    runtimeInputs = [ pkgs.python3 pkgs.git ];
+    runtimeInputs = [
+      pkgs.python3
+      pkgs.git
+    ];
     text = ''
       # -P: no script folder on sys.path. Here that is /nix/store (40k+ entries),
       # which Python lists on each stdlib import (~40 ms a call).
@@ -75,7 +85,16 @@ let
   };
   workflowMain = pkgs.writeShellApplication {
     name = "herdr-workflow";
-    runtimeInputs = [ pkgs.python3 pkgs.git pkgs.gh ghDash pkgs.delta pkgs.fzf pkgs.ripgrep config.programs.neovim.finalPackage ];
+    runtimeInputs = [
+      pkgs.python3
+      pkgs.git
+      pkgs.gh
+      ghDash
+      pkgs.delta
+      pkgs.fzf
+      pkgs.ripgrep
+      config.programs.neovim.finalPackage
+    ];
     text = ''
       exec python3 -P ${./herdr/workflow.py} "$@"
     '';
@@ -88,7 +107,11 @@ let
   };
   workflow = pkgs.symlinkJoin {
     name = "herdr-workflow-tools";
-    paths = [ workflowMain ] ++ lib.mapAttrsToList (name: subcommand:
+    paths = [
+      workflowMain
+    ]
+    ++ lib.mapAttrsToList (
+      name: subcommand:
       pkgs.writeShellScriptBin name ''
         exec ${workflowMain}/bin/herdr-workflow ${subcommand} "$@"
       ''
@@ -115,11 +138,18 @@ let
       terminal_scroll_speed = 1;
       minimum_contrast = 1;
       font_size = 15;
+      copy_on_select = true;
+      clipboard_write = true;
     }
   );
 in
 {
-  home.packages = [ review projectLayout workflow ghDash ];
+  home.packages = [
+    review
+    projectLayout
+    workflow
+    ghDash
+  ];
   home.activation.installHerdrCore = lib.mkIf (herdrCoreAsset != null) (
     lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       if [ "$(id -u)" -ne 0 ]; then
@@ -213,7 +243,8 @@ in
   xdg.configFile."herdr-app/mods/dev-status/main.js".source = ./herdr/app/dev-status/main.js;
   xdg.configFile."herdr-app/mods/dev-status/mod.json".source = ./herdr/app/dev-status/mod.json;
   xdg.configFile."herdr-app/mods/dev-status/sep.svg".source = ./herdr/app/dev-status/sep.svg;
-  xdg.configFile."herdr-app/mods/dev-status/sep-right.svg".source = ./herdr/app/dev-status/sep-right.svg;
+  xdg.configFile."herdr-app/mods/dev-status/sep-right.svg".source =
+    ./herdr/app/dev-status/sep-right.svg;
   # Clones of the shipped "spaces" and "agents" sidebars (Herdr 0.1.16): a
   # machine icon per row (aqua local, purple remote) and agent state colours.
   xdg.configFile."herdr-app/mods/dev-spaces/main.js".source = ./herdr/app/dev-spaces/main.js;
@@ -226,8 +257,10 @@ in
   xdg.configFile."herdr-app/mods/dev-pane/close.svg".source = ./herdr/app/dev-pane/close.svg;
   xdg.configFile."herdr-app/mods/dev-pane/zoom.svg".source = ./herdr/app/dev-pane/zoom.svg;
   xdg.configFile."herdr-app/mods/dev-pane/unzoom.svg".source = ./herdr/app/dev-pane/unzoom.svg;
-  xdg.configFile."herdr-app/mods/dev-pane/split-right.svg".source = ./herdr/app/dev-pane/split-right.svg;
-  xdg.configFile."herdr-app/mods/dev-pane/split-down.svg".source = ./herdr/app/dev-pane/split-down.svg;
+  xdg.configFile."herdr-app/mods/dev-pane/split-right.svg".source =
+    ./herdr/app/dev-pane/split-right.svg;
+  xdg.configFile."herdr-app/mods/dev-pane/split-down.svg".source =
+    ./herdr/app/dev-pane/split-down.svg;
   # Ctrl+A prefix popup (tmux-style keys).
   xdg.configFile."herdr-app/mods/tmux-prefix/main.js".source = ./herdr/app/tmux-prefix/main.js;
   xdg.configFile."herdr-app/mods/tmux-prefix/mod.json".source = ./herdr/app/tmux-prefix/mod.json;
@@ -250,13 +283,15 @@ in
   # colours, coloured gutter/sign and changed-word highlight.
   xdg.configFile."herdr-app/mods/dev-changes/main.js".source = ./herdr/app/dev-changes/main.js;
   xdg.configFile."herdr-app/mods/dev-changes/mod.json".source = ./herdr/app/dev-changes/mod.json;
-  xdg.configFile."herdr-app/mods/dev-changes/changes.svg".source = ./herdr/app/dev-changes/changes.svg;
+  xdg.configFile."herdr-app/mods/dev-changes/changes.svg".source =
+    ./herdr/app/dev-changes/changes.svg;
   # Redline (Cmd+Shift+F, Ctrl+A P): PR/MR list, CI, review in its own worktree.
   # Each file is linked, so the app can write jsconfig.json into the folder.
   xdg.configFile."herdr-app/mods/redline/main.js".source = "${redline}/mods/redline/main.js";
   xdg.configFile."herdr-app/mods/redline/mod.json".source = "${redline}/mods/redline/mod.json";
   xdg.configFile."herdr-app/mods/redline/diff.js".source = "${redline}/mods/redline/diff.js";
-  xdg.configFile."herdr-app/mods/redline/highlight.js".source = "${redline}/mods/redline/highlight.js";
+  xdg.configFile."herdr-app/mods/redline/highlight.js".source =
+    "${redline}/mods/redline/highlight.js";
   xdg.configFile."herdr-app/mods/redline/hosting.js".source = "${redline}/mods/redline/hosting.js";
   xdg.configFile."herdr-app/mods/redline/launcher.js".source = "${redline}/mods/redline/launcher.js";
   xdg.configFile."herdr-app/mods/redline/lib.js".source = "${redline}/mods/redline/lib.js";
@@ -265,11 +300,20 @@ in
   xdg.configFile."herdr-app/mods/redline/panels.js".source = "${redline}/mods/redline/panels.js";
   xdg.configFile."herdr-app/mods/redline/watch.js".source = "${redline}/mods/redline/watch.js";
 
-  xdg.configFile."gh-dash/config.yml".source = (pkgs.formats.yaml {}).generate "gh-dash.yml" {
+  xdg.configFile."gh-dash/config.yml".source = (pkgs.formats.yaml { }).generate "gh-dash.yml" {
     prSections = [
-      { title = "Needs my review"; filters = "is:open review-requested:@me -author:app/dependabot"; }
-      { title = "My PRs"; filters = "is:open author:@me"; }
-      { title = "Involved"; filters = "is:open involves:@me -author:@me -author:app/dependabot"; }
+      {
+        title = "Needs my review";
+        filters = "is:open review-requested:@me -author:app/dependabot";
+      }
+      {
+        title = "My PRs";
+        filters = "is:open author:@me";
+      }
+      {
+        title = "Involved";
+        filters = "is:open involves:@me -author:@me -author:app/dependabot";
+      }
       {
         title = "Dependabot";
         filters = "is:open author:app/dependabot user:mlgruby org:VorTECHsa org:bodhispace-xyz";

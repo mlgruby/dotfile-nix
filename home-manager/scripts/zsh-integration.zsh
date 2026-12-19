@@ -79,13 +79,6 @@ function agc() {
   command agy --continue "${AGY_PERMISSION_ARGS[@]}" "$@"
 }
 
-# Auto-attach only for terminals that explicitly opt in, such as Alacritty.
-if [ "$DOTFILES_AUTO_TMUX" = "1" ] && command -v tmux > /dev/null 2>&1; then
-  if [ -z "$TMUX" ]; then
-    tm
-  fi
-fi
-
 function dotfiles-sync-tmux-env() {
   [ -n "$TMUX" ] || return 0
   local current_profile="${AWS_PROFILE:-}"

@@ -4,10 +4,16 @@
 #
 # This file is intentionally only an aggregator. Keep each tool family in its
 # own module so daily aliases stay easy to scan and refactor safely.
-{ config, helpers, pkgs, ... }:
+{
+  config,
+  helpers,
+  pkgs,
+  scriptsDir,
+  ...
+}:
 let
   modernCliAliases = import ./dev-tools/modern-cli.nix { };
-  agentAliases = import ./dev-tools/agents.nix { inherit config pkgs; };
+  agentAliases = import ./dev-tools/agents.nix { inherit scriptsDir; };
   tmuxAliases = import ./dev-tools/tmux.nix { };
   fzfAliases = import ./dev-tools/fzf.nix { };
   dockerAliases = import ./dev-tools/docker.nix { };

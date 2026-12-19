@@ -15,7 +15,7 @@ The system is built on a layered architecture where each layer has specific resp
 ├─────────────────────────────────────────────────────────────────┤
 │                       Application Layer                         │
 │                     (Home Manager Modules)                      │
-│                   Git, Zsh, Alacritty, AWS SSO                  │
+│                    Git, Zsh, Ghostty, AWS SSO                   │
 ├─────────────────────────────────────────────────────────────────┤
 │                      Configuration Layer                        │
 │                        (Nix Darwin)                             │
@@ -98,8 +98,8 @@ home-manager/
     ├── claude-code.nix  # Claude Code config
     ├── antigravity.nix  # Antigravity config
     ├── pi.nix           # Pi coding agent config
+    ├── codex.nix        # OpenAI Codex CLI config
     ├── plugins.nix      # Declarative AI skill/plugin links
-    ├── alacritty/       # Secondary terminal emulator
     ├── aws-sso.nix      # Cloud authentication
     ├── git.nix          # Version control
     ├── gpg.nix          # Encryption & signing
@@ -256,7 +256,7 @@ Can rollback   Built but not    Running system
 ~/.config/                  # Application configurations
 ├── nix/                   # Nix user settings
 ├── git/                   # Git configuration
-├── alacritty/            # Terminal config
+├── ghostty/              # Terminal config
 └── ...
 
 ~/.local/state/            # Application state

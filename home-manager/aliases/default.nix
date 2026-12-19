@@ -30,16 +30,29 @@
 let
   # Import helper functions
   helpers = import ./helpers.nix { inherit pkgs; };
+  scriptsDir = "${config.xdg.dataHome}/dotfiles/scripts";
 
   # Common args passed to all alias modules
   commonArgs = {
-    inherit config userConfig helpers;
+    inherit
+      config
+      userConfig
+      helpers
+      scriptsDir
+      ;
   };
 
   # Import alias modules
   coreAliases = import ./core.nix commonArgs;
-  gitAliases = import ./git.nix { };
-  devToolsAliases = import ./dev-tools.nix { inherit config helpers pkgs; };
+  gitAliases = import ./git.nix { inherit scriptsDir; };
+  devToolsAliases = import ./dev-tools.nix {
+    inherit
+      config
+      helpers
+      pkgs
+      scriptsDir
+      ;
+  };
   homelabAliases = import ./homelab.nix { inherit config; };
   platformAliases = import ./platform.nix commonArgs;
 in

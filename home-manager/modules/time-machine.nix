@@ -12,7 +12,7 @@
         "/"
       ];
       RunAtLoad = true;
-      StartInterval = 3600;
+      StartInterval = 21600;
     };
   };
 }

@@ -32,14 +32,14 @@ const tagOf = (a) => {
 // selection, read the clipboard each COPY_POLL_MS, at most COPY_LOOKS times
 // after the last selection change, and show a toast when it changes. The
 // first read after a selection starts is the baseline. No selection: no reads.
-const COPY_POLL_MS = 150;
+const COPY_POLL_MS = 200;
 const COPY_LOOKS = 20;
 
 const SEPARATOR = "\u{e0b2}"; // powerline left-pointing solid arrow
-// tmux redraws its own bar every 5 s; the app bar needs less. Both share the
-// scripts' network caches, so this costs local CPU only (~110 ms a run).
-const REFRESH_MS = 10000;
-const IDLE_REFRESH_MS = 60000; // the same, with another app in front
+// Match tmux status-interval (30s) when focused and back off further when
+// another app is in front.
+const REFRESH_MS = 30000;
+const IDLE_REFRESH_MS = 120000; // the same, with another app in front
 const FONT = "JetBrainsMono NFM"; // Nerd Font glyphs used by the script
 // The status-left.sh segments that belong in this bar: the next meeting
 // and PRs waiting on your review. The tmux session name is left out (the
@@ -63,8 +63,8 @@ const dots = (id) => div().id(id).flex_none().text_color(DOTS).child("\u22ee");
 // Puts the dots between each two items.
 const dotted = (key, items) => items.flatMap((el, i) => (i ? [dots(`${key}-dots-${i}`), el] : [el]));
 // The open PR of the focused terminal's branch, and its checks. gh asks
-// GitHub (~0.7 s), so keep one answer per repo and branch for a minute.
-const PR_MS = 60000;
+// GitHub (~0.7 s), so keep one answer per repo and branch for two minutes.
+const PR_MS = 120000;
 const PR_FIELDS = "number,state,isDraft,url,statusCheckRollup";
 
 // The focused terminal's folder; null on a remote machine (gh runs here).
@@ -142,8 +142,8 @@ export default class DevStatus extends View {
     cx.timer.every(COPY_POLL_MS, () => this.watchCopy());
     this.pr = null; // { number, url, draft, checks } or null
     this.refreshPr(cx, true);
-    // Look each 2 s for a new folder; ask GitHub when it changes or PR_MS passed.
-    cx.timer.every(2000, (cx) => this.refreshPr(cx, false));
+    // Look each 2 s while active for a new folder; ask GitHub when it changes or PR_MS passed.
+    cx.timer.every(2000, (cx) => { if (window()?.active) this.refreshPr(cx, false); });
   }
 
   refreshPr(cx, force) {
@@ -289,7 +289,7 @@ export default class DevStatus extends View {
 
   async watchCopy() {
     const c = this.copy;
-    if (c.busy) return;
+    if (c.busy || (!window()?.active && !c.looks)) return;
     const sel = focused()?.selection ?? null;
     const key = sel ? JSON.stringify(sel) : null;
     if (key !== c.key) {
@@ -321,7 +321,11 @@ export default class DevStatus extends View {
   // keeps the name given per tab, so a later hand rename is left alone.
   tabNames(list) {
     const byTab = {};
-    for (const a of list) (byTab[a.tab] ??= new Set()).add(tagOf(a));
+    // Shell commands (hc-busy.zsh, app "shell") are not agents; tabs without
+    // an agent already fall back to SHELL_TAG below.
+    for (const a of list) {
+      if (a.app !== "shell") (byTab[a.tab] ??= new Set()).add(tagOf(a));
+    }
     // An agent that sends no OSC 7501 status (agy 1.3.5) is not in
     // agents(): the pane's program (programs.json key) still names it.
     for (const p of panes()) {

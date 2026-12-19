@@ -4,49 +4,18 @@ Guide to customizing the visual appearance of your system and applications.
 
 ## Terminal Appearance
 
-### Alacritty Theme
+### Ghostty Theme
 
 ```nix
-# home-manager/modules/alacritty/default.nix
+# home-manager/modules/ghostty.nix
 {
-  programs.alacritty = {
-    enable = true;
-    settings = {
-      window = {
-        opacity = 0.95;
-        padding = {
-          x = 10;
-          y = 10;
-        };
-      };
-      
-      font = {
-        normal = {
-          family = "JetBrainsMono Nerd Font";
-          style = "Regular";
-        };
-        size = 14.0;
-      };
-      
-      colors = {
-        primary = {
-          background = "#282828";
-          foreground = "#ebdbb2";
-        };
-        # Gruvbox Dark theme
-        normal = {
-          black = "#282828";
-          red = "#cc241d";
-          green = "#98971a";
-          yellow = "#d79921";
-          blue = "#458588";
-          magenta = "#b16286";
-          cyan = "#689d6a";
-          white = "#a89984";
-        };
-      };
-    };
-  };
+  xdg.configFile."ghostty/config".text = ''
+    theme = "Gruvbox Dark Hard"
+    background-opacity = 0.92
+    background-blur-radius = 20
+    font-family = "JetBrainsMono NFM"
+    font-size = 16
+  '';
 }
 ```
 

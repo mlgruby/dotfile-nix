@@ -10,7 +10,7 @@
 # Integration:
 # - Works with git.nix
 # - Used by shell aliases
-{...}: {
+{ ... }: {
   programs.lazygit = {
     enable = true;
     # package = pkgs.lazygit; # Use default package (uncomment to customize)
@@ -30,14 +30,17 @@
         nerdFontsVersion = "3";
         theme = {
           lightTheme = false;
-          activeBorderColor = ["green" "bold"];
-          inactiveBorderColor = ["white"];
-          selectedLineBgColor = ["blue"];
-          selectedRangeBgColor = ["blue"];
-          cherryPickedCommitBgColor = ["cyan"];
-          cherryPickedCommitFgColor = ["blue"];
-          unstagedChangesColor = ["red"];
-          defaultFgColor = ["default"];
+          activeBorderColor = [
+            "green"
+            "bold"
+          ];
+          inactiveBorderColor = [ "white" ];
+          selectedLineBgColor = [ "blue" ];
+          selectedRangeBgColor = [ "blue" ];
+          cherryPickedCommitBgColor = [ "cyan" ];
+          cherryPickedCommitFgColor = [ "blue" ];
+          unstagedChangesColor = [ "red" ];
+          defaultFgColor = [ "default" ];
         };
         commitLength = {
           show = true;
@@ -49,7 +52,7 @@
         mainPanelSplitMode = "flexible";
         enlargedSideViewLocation = "left";
       };
-      
+
       git = {
         autoFetch = true;
         autoRefresh = true;
@@ -62,7 +65,9 @@
           }
         ];
         branchLogCmd = "git log --graph --color=always --abbrev-commit --decorate --date=relative --pretty=medium {{branchName}} --";
-        allBranchesLogCmds = ["git log --graph --all --color=always --abbrev-commit --decorate --date=relative  --pretty=medium"];
+        allBranchesLogCmds = [
+          "git log --graph --all --color=always --abbrev-commit --decorate --date=relative  --pretty=medium"
+        ];
         overrideGpg = false;
         disableForcePushing = false;
         # commitPrefixes = {
@@ -71,7 +76,7 @@
         #     replace = [""];
         #   };
         #   "fix" = {
-        #     pattern = "^fix(\\(.+\\))?!?:.+"; 
+        #     pattern = "^fix(\\(.+\\))?!?:.+";
         #     replace = [""];
         #   };
         # };
@@ -82,9 +87,13 @@
           showWholeGraph = false;
         };
         skipHookPrefix = "WIP";
-        mainBranches = ["master" "main" "develop"];
+        mainBranches = [
+          "master"
+          "main"
+          "develop"
+        ];
       };
-      
+
       keybinding = {
         universal = {
           quit = "q";
@@ -111,13 +120,13 @@
           increaseContextInDiffView = "}";
           decreaseContextInDiffView = "{";
         };
-        
+
         status = {
           checkForUpdate = "u";
           recentRepos = "<enter>";
           allBranchesLogGraph = "a";
         };
-        
+
         files = {
           commitChanges = "c";
           commitChangesWithoutHook = "w";
@@ -134,7 +143,7 @@
           openMergeOptions = "M";
           openStatusFilter = "<c-b>";
         };
-        
+
         branches = {
           createPullRequest = "o";
           viewPullRequestOptions = "O";
@@ -150,7 +159,7 @@
           setUpstream = "u";
           fetchRemote = "f";
         };
-        
+
         commits = {
           squashDown = "s";
           renameCommit = "r";
@@ -173,46 +182,46 @@
           copyCommitHash = "y";
           openLogMenu = "<c-l>";
         };
-        
+
         stash = {
           popStash = "g";
           renameStash = "r";
         };
-        
+
         commitFiles = {
           checkoutCommitFile = "c";
         };
-        
+
         main = {
           toggleSelectHunk = "a";
           pickBothHunks = "b";
         };
-        
+
         submodules = {
           init = "i";
           update = "u";
           bulkMenu = "b";
         };
       };
-      
+
       # Enhanced refresh settings
       refresher = {
         refreshInterval = 10;
         fetchInterval = 60;
       };
-      
+
       # Update settings
       update = {
         method = "prompt";
         days = 14;
       };
-      
+
       # Reporting and analytics
       reporting = "undetermined";
-      
+
       # Disable update prompts in work environment
       disableStartupPopups = false;
-      
+
       # Custom commands for workflow automation
       customCommands = [
         {
@@ -263,7 +272,7 @@
           output = "terminal";
         }
       ];
-      
+
       # OS-specific settings
       os = {
         editPreset = "nvim";

@@ -23,21 +23,26 @@
 # - All bat configuration now centralized in this module
 # - Custom syntax mappings preserved from original config
 
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
   programs.bat = {
     enable = true;
-    
+
     config = {
       # Display style: show line numbers, Git modifications, and file header
       style = "numbers,changes,header";
-      
+
       # Use less as pager with optimal options
       # -F: quit if entire file fits on first screen
       # -R: output "raw" control characters (for colors)
       pager = "less -FR";
-      
+
       # Custom syntax mappings for enhanced file type detection
       map-syntax = [
         "*.jenkinsfile:Groovy"
@@ -46,7 +51,7 @@
         "*.toml:TOML"
         "*.lock:JSON"
       ];
-      
+
       # Note: Theme will be automatically managed by Stylix
       # Original theme setting removed to use system-wide theming
     };

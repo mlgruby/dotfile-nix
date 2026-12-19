@@ -192,8 +192,7 @@
         };
 
       # Formatters
-      # Use nixfmt directly (nixfmt-rfc-style is an alias).
-      formatter.${system} = nixpkgs.legacyPackages.${system}.nixfmt;
+      formatter.${system} = nixpkgs.legacyPackages.${system}.nixfmt-tree;
 
       # Development shell for editing and testing this repository
       devShells.${system}.default = nixpkgs.legacyPackages.${system}.mkShell {

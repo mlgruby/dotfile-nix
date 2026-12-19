@@ -14,19 +14,19 @@
 # - Log/diff viewing (glog, gd, gdc)
 # - Rebase/reset (grb, grbi, grh)
 # - GitHub CLI (ghpr, ghprs)
-{ ... }:
+{ scriptsDir, ... }:
 {
   # ==========================================================================
   # Interactive FZF-powered Git
   # ==========================================================================
   # Branch selection with commit preview
-  gcb = "bash ${../scripts/git-fuzzy-checkout.sh}"; # Fuzzy checkout branch with preview
+  gcb = "bash \"${scriptsDir}/git-fuzzy-checkout.sh\""; # Fuzzy checkout branch with preview
 
   # Log browsing with diff preview
-  fshow = "bash ${../scripts/git-fuzzy-log.sh}"; # Fuzzy browse commits with diff
+  fshow = "bash \"${scriptsDir}/git-fuzzy-log.sh\""; # Fuzzy browse commits with diff
 
   # Stash selection and apply
-  fstash = "bash ${../scripts/git-fuzzy-stash.sh}"; # Fuzzy select and apply stash
+  fstash = "bash \"${scriptsDir}/git-fuzzy-stash.sh\""; # Fuzzy select and apply stash
 
   # ==========================================================================
   # LazyGit Integration (lg() directory-switching wrapper is provided by programs.lazygit)

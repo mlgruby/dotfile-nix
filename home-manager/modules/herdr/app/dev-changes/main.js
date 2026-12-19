@@ -1,6 +1,23 @@
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input, Scrollbar, v_virtual_list } from "gpui-base";
-import { spaces, panes, focused, exec, readTextFile, watchFolder, theme, settings } from "herdr";
+import { spaces, panes, focused, exec, readTextFile, watchFolder, theme, settings, window, layout } from "herdr";
+
+function findNode(node, id) {
+  if (node?.id === id) return node;
+  for (const child of node?.children ?? []) {
+    const found = findNode(child, id);
+    if (found) return found;
+  }
+  return null;
+}
+
+function panelVisible() {
+  const root = layout();
+  const panel = findNode(root, "panel");
+  const body = findNode(root, "panel-body");
+  if (!panel || !body) return true;
+  return !panel.hidden && body.active === "changes";
+}
 
 function location() {
   const space = spaces().find((s) => s.active), f = focused();
@@ -67,7 +84,7 @@ function markWords(rows) {
 
 export default class Changes extends View {
   init(_props, cx) {
-    this.files = []; this.rows = []; this.diffWidth = 0; this.message = ""; this.handle = cx.focus_handle();
+    this.files = []; this.rows = []; this.diffWidth = 0; this.message = ""; this.stale = true; this.handle = cx.focus_handle();
     this.input = InputState.new({ placeholder: "Commit message" });
     this.input.on("change", (_e, cx) => {
       const hadMessage = Boolean(this.message.trim());
@@ -77,8 +94,8 @@ export default class Changes extends View {
     this.input.on("submit", (_e, cx) => this.commit(cx));
     this.input.on("focus", (_e, cx) => { this.typing = true; cx.notify(); });
     this.input.on("blur", (_e, cx) => { this.typing = false; cx.notify(); });
-    this.refresh(cx);
-    cx.timer.every(10000, (cx) => this.refresh(cx));
+    if (panelVisible()) this.refresh(cx);
+    cx.timer.every(30000, (cx) => { if (window()?.active && panelVisible()) this.refresh(cx); });
   }
 
   watch(root, cx) {
@@ -88,7 +105,10 @@ export default class Changes extends View {
       try {
         while (this.watched === root) {
           await watchFolder(root);
-          if (this.watched === root) this.refresh(cx);
+          if (this.watched === root) {
+            if (window()?.active && panelVisible()) this.refresh(cx);
+            else this.stale = true;
+          }
         }
       } catch { this.watched = null; }
     });
@@ -96,6 +116,7 @@ export default class Changes extends View {
 
   refresh(cx) {
     if (this.loading || this.busy) return;
+    this.stale = false;
     const { cwd, on } = location(), context = key();
     if (context !== this.context) {
       this.context = context; this.root = null; this.files = []; this.open = null;
@@ -221,7 +242,7 @@ export default class Changes extends View {
   }
 
   render(cx) {
-    if (key() !== this.context) this.refresh(cx);
+    if (key() !== this.context || this.stale) this.refresh(cx);
     const t = theme(), add = this.files.reduce((n, f) => n + f.add, 0), del = this.files.reduce((n, f) => n + f.del, 0);
     const enabled = Boolean(this.message.trim() && this.root && !this.busy && !this.loading);
     return v_flex().id("changes").size_full().min_h(0).rounded(10).overflow_hidden().bg(t.background).border_1().border_color(t.border).text_color(t.foreground).text_size(13).track_focus(this.handle)

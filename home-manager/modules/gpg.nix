@@ -45,18 +45,18 @@
   # Keep as file configuration for advanced security settings
   home.file.".gnupg/gpg.conf".text = ''
     # Security-focused GPG configuration
-    
+
     # Cipher preferences
     personal-cipher-preferences AES256 AES192 AES
     personal-digest-preferences SHA512 SHA384 SHA256
     personal-compress-preferences ZLIB BZIP2 ZIP Uncompressed
     default-preference-list SHA512 SHA384 SHA256 AES256 AES192 AES ZLIB BZIP2 ZIP Uncompressed
-    
+
     # Algorithm settings
     cert-digest-algo SHA512
     s2k-digest-algo SHA512
     s2k-cipher-algo AES256
-    
+
     # General settings
     charset utf-8
     fixed-list-mode
@@ -71,7 +71,7 @@
     no-symkey-cache
     use-agent
     throw-keyids
-    
+
     # Keyserver settings
     keyserver hkps://keys.openpgp.org
     keyserver-options no-honor-keyserver-url

@@ -23,15 +23,15 @@
 # - Replaces manual configuration from tool-configs.nix
 # - Enables shell integration for bash, fish, and zsh
 # - Settings match previous manual configuration
-{...}: {
+{ ... }: {
   programs.eza = {
     enable = true;
-    
+
     # Core display options
     icons = "auto";
     git = true;
     colors = "auto";
-    
+
     # Additional command-line options that don't have dedicated settings
     extraOptions = [
       "--long"
@@ -40,7 +40,7 @@
       "--time-style=long-iso"
       "--classify"
     ];
-    
+
     # Enable shell integration for consistent ls replacement
     enableBashIntegration = true;
     enableZshIntegration = true;

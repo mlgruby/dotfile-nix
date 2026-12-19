@@ -39,11 +39,17 @@ let
           echo ""
           ${config.programs.zoxide.package}/bin/zoxide init zsh
           echo ""
-          ${config.programs.direnv.package}/bin/direnv hook zsh
+          # Rewrite hardcoded /nix/store paths to PATH lookups so already-open
+          # shells survive Nix updates and garbage collection without failing on
+          # every prompt.
+          ${config.programs.direnv.package}/bin/direnv hook zsh \
+            | sed "s|${config.programs.direnv.package}/bin/direnv|direnv|g"
           echo ""
           echo 'if [[ $TERM != "dumb" ]]; then'
           ${config.programs.starship.package}/bin/starship init zsh --print-full-init \
-            | sed 's|^PROMPT2="\(.*\)"$|PROMPT2='\'''\1'\'''|'
+            | sed \
+                -e "s|${config.programs.starship.package}/bin/starship|starship|g" \
+                -e 's|^PROMPT2="\(.*\)"$|PROMPT2='\'''\1'\'''|'
           echo 'fi'
           echo ""
           # Line editor only: without a terminal (zsh -ic from Herdr.app) the
@@ -53,6 +59,11 @@ let
           echo '  source "'"$out"'/fzf-completion.zsh"'
           echo 'fi'
         } > "$out/integrations.zsh"
+
+        if grep -qE '/nix/store/.*/bin/(direnv|starship)' "$out/integrations.zsh"; then
+          echo "Unexpected hardcoded /nix/store path for direnv or starship in integrations.zsh" >&2
+          exit 1
+        fi
 
         # uv completion as an autoloaded function (7000 lines; sourcing it
         # inline cost ~50 ms per /bin/zsh start). Loaded on first `uv <Tab>`.
@@ -77,7 +88,7 @@ in
       enable = true;
       enableCompletion = true;
       completionInit = ''
-        fpath=("${precompiledZshIntegrations}/site-functions" $fpath)
+        fpath=("$HOME/.zsh/completion" $fpath)
         source "${precompiledZshIntegrations}/zsh-completion-init.zsh"
         # compinit -C keeps an old dump that may not list _uv yet.
         (( $+_comps[uv] )) || { autoload -Uz _uv && compdef _uv uv; }
@@ -152,5 +163,7 @@ in
 
   home = {
     enableNixpkgsReleaseCheck = false;
+    # Expose _uv at a stable path so lazy autoloading survives Nix updates + GC.
+    file.".zsh/completion/_uv".source = "${precompiledZshIntegrations}/site-functions/_uv";
   };
 }
