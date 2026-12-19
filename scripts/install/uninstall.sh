@@ -441,7 +441,6 @@ fi
 ###########################################
 
 # Personal apps (Bitwarden, Insync, Spotify)
-# Terminal apps (Alacritty)
 
 ###########################################
 # Shell and Environment Cleanup

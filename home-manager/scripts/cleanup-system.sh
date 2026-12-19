@@ -4,7 +4,7 @@ set -euo pipefail
 usage() {
   cat <<'USAGE'
 Usage:
-  cleanup           Run regular system cleanup (Nix GC, dev/package caches, snapshots)
+  cleanup           Run regular system cleanup (Nix GC, package-manager caches)
   cleanup --docker  Remove unused Docker images, containers, networks, and build cache
   cleanup --deep    Run regular cleanup, Docker cleanup, and stale macOS caches/logs
   cleanup --help    Show this help
@@ -69,10 +69,6 @@ run_regular_cleanup() {
   fi
 
   echo "Cleaning package and toolchain caches..."
-  if [ -d "$HOME/.cache/nix" ]; then
-    rm -rf "$HOME/.cache/nix" 2>/dev/null || true
-  fi
-
   if command -v npm >/dev/null 2>&1; then
     npm cache clean --force 2>/dev/null || true
   fi
@@ -105,11 +101,6 @@ run_regular_cleanup() {
     rm -rf "$cargo_cache" 2>/dev/null || true
   fi
 
-  if [ -x /usr/bin/tmutil ]; then
-    echo "Pruning local Time Machine snapshots..."
-    /usr/bin/tmutil deletelocalsnapshots / >/dev/null 2>&1 || true
-  fi
-
   echo "Optimizing Nix store..."
   nix store optimise --option max-jobs auto --option cores 0
 
@@ -137,9 +128,17 @@ run_docker_cleanup() {
 }
 
 run_deep_cache_cleanup() {
-  echo "Cleaning stale macOS caches, logs, temp files, and Go module cache..."
+  echo "Cleaning Nix eval cache, stale macOS caches/logs, temp files, and Go module cache..."
+  # Wiping ~/.cache/nix slows subsequent flake evaluations, so keep it in --deep.
+  if [ -d "$HOME/.cache/nix" ]; then
+    rm -rf "$HOME/.cache/nix" 2>/dev/null || true
+  fi
+
+  # shortcut: blanket -delete over app caches can drop rarely-written index/SQLite
+  # files, forcing re-syncs. 90d keeps the win with far less collateral; narrow the
+  # find to known-safe app dirs if this ever bites.
   if [ -d "$HOME/Library/Caches" ]; then
-    find "$HOME/Library/Caches" -type f -mtime +30 -delete 2>/dev/null || true
+    find "$HOME/Library/Caches" -type f -mtime +90 -delete 2>/dev/null || true
   fi
   if [ -d "$HOME/Library/Logs" ]; then
     find "$HOME/Library/Logs" -type f -mtime +30 -delete 2>/dev/null || true
@@ -148,12 +147,16 @@ run_deep_cache_cleanup() {
   if command -v go >/dev/null 2>&1; then
     go clean -modcache 2>/dev/null || true
   fi
+  if [ -x /usr/bin/tmutil ]; then
+    echo "Pruning local Time Machine snapshots..."
+    /usr/bin/tmutil deletelocalsnapshots / >/dev/null 2>&1 || true
+  fi
   echo "Deep cache cleanup complete"
 }
 
 case "${1:-}" in
   "")
-    if confirm "Run regular cleanup? This removes old generations and package caches."; then
+    if confirm "Run regular cleanup? This removes old Nix generations and package-manager caches."; then
       before_kb="$(get_available_kb)"
       run_regular_cleanup
       print_completion_note "$before_kb"
@@ -172,7 +175,7 @@ case "${1:-}" in
     fi
     ;;
   --deep)
-    if confirm "Run deep cleanup? This runs regular cleanup, Docker cleanup, and stale macOS caches/logs."; then
+    if confirm "Run deep cleanup? This runs regular cleanup, Docker cleanup, wipes ~/.cache/nix, deletes stale macOS caches/logs, and prunes local Time Machine snapshots."; then
       before_kb="$(get_available_kb)"
       run_regular_cleanup
       run_docker_cleanup

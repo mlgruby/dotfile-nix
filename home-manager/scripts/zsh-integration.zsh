@@ -207,7 +207,7 @@ bindkey '^X^E' edit-command-line
 autoload -U select-word-style
 select-word-style bash
 
-# macOS & Linux terminal word navigation (Option+Left / Option+Right across Ghostty, Alacritty, iTerm2, macOS Terminal)
+# macOS & Linux terminal word navigation (Option+Left / Option+Right across Ghostty, iTerm2, macOS Terminal)
 bindkey "^[f" forward-word
 bindkey "^[b" backward-word
 bindkey "^[[1;3C" forward-word
