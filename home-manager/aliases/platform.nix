@@ -15,6 +15,7 @@
   config,
   userConfig,
   helpers,
+  scriptsDir,
   ...
 }:
 let
@@ -51,12 +52,12 @@ in
   # --------------------------------------------------------------------------
   # Rollback with Interactive Selection
   # --------------------------------------------------------------------------
-  rollback = "bash ${../scripts/system-rollback.sh}"; # Interactively select and rollback to previous system generation
+  rollback = "bash \"${scriptsDir}/system-rollback.sh\""; # Interactively select and rollback to previous system generation
 
   # --------------------------------------------------------------------------
   # System Cleanup
   # --------------------------------------------------------------------------
-  cleanup = "bash ${../scripts/cleanup-system.sh}"; # Confirmed cleanup command; supports --docker, --deep, and --help
+  cleanup = "bash \"${scriptsDir}/cleanup-system.sh\""; # Confirmed cleanup command; supports --docker, --deep, and --help
 
   # --------------------------------------------------------------------------
   # Performance Analysis

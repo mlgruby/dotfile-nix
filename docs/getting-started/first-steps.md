@@ -98,8 +98,8 @@ setup-dev-env nodejs
 ### For Customization Enthusiasts
 
 ```bash
-# Explore available themes
-ls ~/.config/alacritty/themes/themes/
+# Explore available Ghostty themes
+ghostty +list-themes | grep -i gruvbox
 
 # Check current Starship theme
 starship config

@@ -23,10 +23,10 @@
 # - Replaces manual configuration from tool-configs.nix
 # - All boolean values properly formatted for Nix
 # - Settings match previous manual configuration
-{...}: {
+{ ... }: {
   programs.btop = {
     enable = true;
-    
+
     settings = {
       # Main UI settings
       theme_background = false;
@@ -42,7 +42,7 @@
       graph_symbol_proc = "default";
       shown_boxes = "cpu mem net proc";
       update_ms = 1000;
-      
+
       # Process settings
       proc_sorting = "cpu lazy";
       proc_reversed = false;
@@ -54,7 +54,7 @@
       proc_cpu_graphs = true;
       proc_info_smaps = false;
       proc_left = false;
-      
+
       # CPU settings
       cpu_graph_upper = "total";
       cpu_graph_lower = "total";
@@ -68,13 +68,13 @@
       cpu_core_map = "";
       temp_scale = "celsius";
       show_cpu_freq = true;
-      
+
       # System settings
       base_10_sizes = false;
       clock_format = "%X";
       background_update = true;
       custom_cpu_name = "";
-      
+
       # Disk settings
       disks_filter = "";
       show_disks = true;
@@ -86,25 +86,25 @@
       io_mode = false;
       io_graph_combined = false;
       io_graph_speeds = "";
-      
+
       # Memory settings
       mem_graphs = true;
       mem_below_net = false;
       zfs_arc_cached = true;
       show_swap = true;
       swap_disk = true;
-      
+
       # Network settings
       net_download = 100;
       net_upload = 100;
       net_auto = true;
       net_sync = false;
       net_iface = "";
-      
+
       # Battery settings
       show_battery = true;
       selected_battery = "Auto";
-      
+
       # Logging
       log_level = "WARNING";
     };

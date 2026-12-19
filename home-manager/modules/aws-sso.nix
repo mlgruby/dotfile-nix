@@ -164,10 +164,11 @@ in
 
     programs.zsh = {
       initContent = ''
-        # Enable AWS CLI command completion without runtime PATH lookup.
+        # Enable AWS CLI command completion via PATH so already-open shells
+        # survive Nix updates and garbage collection.
         autoload -Uz bashcompinit
         bashcompinit
-        complete -C "${pkgs.awscli2}/bin/aws_completer" aws
+        complete -C aws_completer aws
 
         source "${precompiledAwsSsoZsh}/aws-sso.zsh"
       '';

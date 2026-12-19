@@ -74,10 +74,11 @@ in
     extraConfig = ''
       # Core Settings
       set -g mouse on
+      set -g set-clipboard on
       set -g extended-keys on
       set -g status on
       set -g status-position top
-      set -g status-interval 10
+      set -g status-interval 30
       set -g status-right-length 220
       set -g default-terminal "tmux-256color"
       set -ag terminal-overrides ",*:RGB"
@@ -152,7 +153,9 @@ in
     ".config/tmux/status/vpn.sh".source = ../scripts/tmux/status/vpn.sh;
     # vpn.sh reads this when DOTFILES_TMUX_SHOW_AWS_VPN is unset (Herdr.app).
     ".config/tmux/status/profile.env".text = ''
-      DOTFILES_TMUX_SHOW_AWS_VPN="''${DOTFILES_TMUX_SHOW_AWS_VPN:-${if profile.isWork then "yes" else "no"}}"
+      DOTFILES_TMUX_SHOW_AWS_VPN="''${DOTFILES_TMUX_SHOW_AWS_VPN:-${
+        if profile.isWork then "yes" else "no"
+      }}"
     '';
     ".config/tmux/status/aws.sh".source = ../scripts/tmux/status/aws.sh;
     ".config/tmux/status/system.sh".source = ../scripts/tmux/status/system.sh;

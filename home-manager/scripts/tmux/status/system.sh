@@ -42,46 +42,58 @@ tmux_status_collect_system() {
     [ -n "$mem_total_gb" ] || mem_total_gb="16"
     printf "%s %s\n" "$logical_cpus" "$mem_total_gb" > "$hw_cache" 2>/dev/null || true
   fi
-  load_avg="$(sysctl -n vm.loadavg 2>/dev/null | awk '{ print $2 }' || true)"
+  local perf_cache="${TMPDIR:-/tmp}/tmux_perf_${UID:-0}.cache"
+  load_avg=""
+  cpu=""
+  mem=""
+  mem_used_percent=""
+  if declare -F tmux_status_cache_fresh >/dev/null 2>&1 && tmux_status_cache_fresh "$perf_cache" 15; then
+    IFS=$'\t' read -r load_avg cpu mem mem_used_percent < "$perf_cache" 2>/dev/null || true
+  fi
+  if [ -z "$cpu" ] || [ -z "$mem" ]; then
+    load_avg="$(sysctl -n vm.loadavg 2>/dev/null | awk '{ print $2 }' || true)"
 
-  # Avoid `top -l 1` on macOS, which sleeps internally and takes ~1.5s per call.
-  # Summing per-process `%cpu` from `ps` and normalizing by logical CPU count
-  # takes ~20ms (60x faster) and yields the exact same 0-100% CPU utilization.
-  cpu="$(
-    ps -A -o %cpu= 2>/dev/null \
-      | awk -v cpus="$logical_cpus" '
-          { sum += $1 }
-          END {
-            if (cpus <= 0) cpus = 1
-            pct = sum / cpus
-            if (pct > 100) pct = 100
-            printf "%.0f%%", pct
-          }
-        ' \
-      || true
-  )"
-  [ -n "$cpu" ] || cpu="n/a"
+    # Avoid `top -l 1` on macOS, which sleeps internally and takes ~1.5s per call.
+    # Summing per-process `%cpu` from `ps` and normalizing by logical CPU count
+    # takes ~20ms (60x faster) and yields the exact same 0-100% CPU utilization.
+    cpu="$(
+      ps -A -o %cpu= 2>/dev/null \
+        | awk -v cpus="$logical_cpus" '
+            { sum += $1 }
+            END {
+              if (cpus <= 0) cpus = 1
+              pct = sum / cpus
+              if (pct > 100) pct = 100
+              printf "%.0f%%", pct
+            }
+          ' \
+        || true
+    )"
+    [ -n "$cpu" ] || cpu="n/a"
+
+    # macOS keeps spare RAM busy as cache. Its own free-memory percentage is a
+    # more useful signal than summing active and inactive VM pages.
+    mem_free_percent="$(
+      memory_pressure -Q 2>/dev/null \
+        | awk -F': ' '/System-wide memory free percentage/ { gsub(/%/, "", $2); print $2; exit }' \
+        || true
+    )"
+    mem_used_percent=""
+    mem_used_gb=""
+    if [[ "$mem_free_percent" =~ ^[0-9]+$ ]] && [ -n "$mem_total_gb" ]; then
+      mem_used_percent=$(( 100 - mem_free_percent ))
+      mem="${mem_used_percent}%"
+      if [ "$mem_used_percent" -ge 90 ]; then
+        mem_used_gb="$(awk -v total="$mem_total_gb" -v used="$mem_used_percent" 'BEGIN { printf "%.0f", total * used / 100 }')"
+        mem="${mem} ${mem_used_gb}G/${mem_total_gb}G"
+      fi
+    else
+      mem="n/a"
+    fi
+    printf '%s\t%s\t%s\t%s\n' "$load_avg" "$cpu" "$mem" "$mem_used_percent" > "$perf_cache" 2>/dev/null || true
+  fi
 
   cpu_status=" $cpu"
-  # macOS keeps spare RAM busy as cache. Its own free-memory percentage is a
-  # more useful signal than summing active and inactive VM pages.
-  mem_free_percent="$(
-    memory_pressure -Q 2>/dev/null \
-      | awk -F': ' '/System-wide memory free percentage/ { gsub(/%/, "", $2); print $2; exit }' \
-      || true
-  )"
-  mem_used_percent=""
-  mem_used_gb=""
-  if [[ "$mem_free_percent" =~ ^[0-9]+$ ]] && [ -n "$mem_total_gb" ]; then
-    mem_used_percent=$(( 100 - mem_free_percent ))
-    mem="${mem_used_percent}%"
-    if [ "$mem_used_percent" -ge 90 ]; then
-      mem_used_gb="$(awk -v total="$mem_total_gb" -v used="$mem_used_percent" 'BEGIN { printf "%.0f", total * used / 100 }')"
-      mem="${mem} ${mem_used_gb}G/${mem_total_gb}G"
-    fi
-  else
-    mem="n/a"
-  fi
   mem_color="#b8bb26"
   if [ "$mem_used_percent" -ge 90 ] 2>/dev/null; then
     mem_color="#fb4934"

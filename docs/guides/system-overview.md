@@ -96,8 +96,8 @@ home-manager/
     ├── claude-code.nix  # Claude Code config
     ├── antigravity.nix  # Antigravity config
     ├── pi.nix           # Pi coding agent config
+    ├── codex.nix        # OpenAI Codex CLI config
     ├── plugins.nix      # Declarative AI skill/plugin links
-    ├── alacritty/       # Secondary terminal
     ├── git.nix          # Version control
     ├── zsh.nix          # Shell
     └── aws-sso.nix      # Cloud tools
@@ -233,7 +233,7 @@ dotfile/
 ~/.config/              # Application configurations
 ├── nix/               # Nix user settings
 ├── git/               # Git configuration
-├── alacritty/         # Terminal configuration
+├── ghostty/           # Terminal configuration
 └── starship.toml      # Shell prompt
 
 ~/.local/state/        # Application state

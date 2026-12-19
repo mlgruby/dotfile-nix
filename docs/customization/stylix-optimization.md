@@ -14,7 +14,6 @@ Stylix provides system-wide theming using base16 color schemes. Our configuratio
 |--------|--------|-----------|
 | `neovim` | ✅ Enabled | Well-supported by Stylix, integrates perfectly with LazyVim installation |
 | `btop` | ✅ Enabled | Native Stylix support, module already designed for theming integration |
-| `starship` | ✅ Enabled | Excellent base16 integration, manual Gruvbox palette removed |
 | `bat` | ✅ Enabled | Native Stylix support, theme setting removed from module |
 | `lazygit` | ✅ Enabled | Good Stylix integration for consistent Git interface theming |
 | `tmux` | ✅ Enabled | Native support while preserving custom key bindings and plugins |
@@ -23,20 +22,16 @@ Stylix provides system-wide theming using base16 color schemes. Our configuratio
 
 | Target | Status | Reasoning |
 |--------|--------|-----------|
-| `alacritty` | ❌ Disabled | Complex custom config in `config.toml` with manual Gruvbox theme import, opacity settings, and window management would conflict |
+| `starship` | ❌ Disabled | Manual color configuration with Stylix integration |
+| `gtk` | ❌ Disabled | Keep `gtk.gtk4.theme` explicitly unmanaged |
 | `vim` | ❌ Disabled | Using Neovim instead of Vim |
-| `firefox` | ❌ Disabled | Not our primary browser, prefer manual theming for Homebrew apps |
-| `rofi` | ❌ Disabled | Linux-only launcher, unused on macOS |
 
 ### Configuration Details
 
 ```nix
 # home-manager/default.nix
 stylix.targets = {
-  # Terminal Applications
-  alacritty.enable = false;        # Complex custom config conflicts
-  
-  # Development Tools  
+  # Development Tools
   neovim = {
     enable = true;                 # Well-supported by Stylix
     plugin = "mini.base16";        # Recommended plugin
@@ -46,18 +41,21 @@ stylix.targets = {
       numberLine = false;
     };
   };
-  
-  # Core Applications
+
+  # System Monitoring
   btop.enable = true;              # Native Stylix support
-  starship.enable = true;          # Base16 integration
+
+  # Shell and Prompt
+  starship.enable = false;         # Manual color configuration with Stylix integration
+
+  # Text Tools & VCS & Multiplexer
   bat.enable = true;               # Native support
   lazygit.enable = true;           # Git interface consistency
   tmux.enable = true;              # Terminal multiplexer theming
-  
+
   # Disabled Applications
+  gtk.enable = false;              # Keep gtk.gtk4.theme explicitly unmanaged
   vim.enable = false;              # Using Neovim instead
-  firefox.enable = false;          # Not primary browser
-  rofi.enable = false;             # Linux-only launcher, unused on macOS
 };
 ```
 
@@ -69,7 +67,6 @@ Applications with `enable = true` receive automatic color scheme updates:
 
 - **Neovim**: Base16 colors via mini.base16 plugin
 - **btop**: System monitor with consistent colors
-- **Starship**: Prompt theming via base16 variables
 - **bat**: Syntax highlighting theme
 - **LazyGit**: Git TUI colors
 - **tmux**: Status bar and pane colors
@@ -78,7 +75,8 @@ Applications with `enable = true` receive automatic color scheme updates:
 
 Applications with `enable = false` use manual configurations:
 
-- **Alacritty**: Custom Gruvbox theme import in `config.toml`
+- **Ghostty**: Explicit `Gruvbox Dark Hard` theme in `home-manager/modules/ghostty.nix`
+- **Starship**: Manual color configuration in `home-manager/modules/starship.nix`
 - **Bottom**: Colors managed through Home Manager module settings
 - **Directory Tools**: broot uses custom Gruvbox configuration
 
@@ -249,7 +247,7 @@ stylix.targets = {
   neovim.enable = true;
   
   # Conditional based on environment
-  alacritty.enable = userConfig.preferences.terminal.stylix or false;
+  ghostty.enable = userConfig.preferences.terminal.stylix or false;
 };
 ```
 

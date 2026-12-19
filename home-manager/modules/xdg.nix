@@ -12,11 +12,11 @@
 # - Desktop entries for applications
 # - File associations and MIME types
 # - User directories configuration
-{pkgs, config, ...}: {
+{ pkgs, config, ... }: {
   # XDG configuration for macOS
   # Note: Many XDG features are Linux-specific
   # macOS uses different conventions and file associations
-  
+
   xdg = {
     enable = true;
     # Use Home Manager's built-in XDG configuration
@@ -26,20 +26,20 @@
   # Environment variables for XDG compliance (only application-specific ones)
   home.sessionVariables = {
     # Note: Base XDG variables managed by Home Manager's built-in xdg module
-    
+
     # Application-specific XDG compliance (HISTFILE is owned by programs.zsh.history)
     LESSHISTFILE = "$XDG_CACHE_HOME/less/history";
     INPUTRC = "$XDG_CONFIG_HOME/readline/inputrc";
     # GNUPGHOME managed by tool-configs.nix for Homebrew GPG
-    
+
     # Development tools (CARGO_HOME and RUSTUP_HOME are owned by zsh.nix at ~/.cargo and ~/.rustup)
     GOPATH = "$XDG_DATA_HOME/go";
     GOMODCACHE = "$XDG_CACHE_HOME/go/mod";
-    
+
     # Node.js
     NODE_REPL_HISTORY = "$XDG_DATA_HOME/node_repl_history";
     NPM_CONFIG_USERCONFIG = "$XDG_CONFIG_HOME/npm/npmrc";
-    
+
     # Python
     PYTHONSTARTUP = "$XDG_CONFIG_HOME/python/pythonrc";
     JUPYTER_CONFIG_DIR = "$XDG_CONFIG_HOME/jupyter";

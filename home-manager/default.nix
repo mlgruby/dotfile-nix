@@ -106,6 +106,8 @@ in
     ./modules/github.nix
     ./modules/gpg.nix
     ./modules/claude-code.nix
+    ./modules/codex.nix
+    ./modules/llmster.nix
     ./modules/plugins.nix
     ./modules/pi.nix
     ./modules/antigravity.nix
@@ -116,7 +118,6 @@ in
     ./modules/programs/jq.nix
     ./modules/programs/bottom.nix
     ./modules/lazygit.nix
-    ./modules/alacritty
     ./modules/ghostty.nix
     ./modules/herdr.nix
     ./modules/karabiner
@@ -125,7 +126,6 @@ in
     ./modules/programs/terminal-tools.nix
     ./modules/directory-tools.nix
     ./modules/time-machine.nix
-    ./modules/tailscale-automator.nix
     ./modules/package-groups.nix
     ./modules/xdg.nix
     ./modules/fonts.nix
@@ -150,12 +150,14 @@ in
   };
 
   programs = {
-    ssh.custom = let
-      sshConfig = import ./config/ssh.nix;
-    in {
-      inherit (sshConfig.ssh) bitwardenAgent homelabIdentityFile homelabUser;
-      inherit (sshConfig) homelabHosts;
-    };
+    ssh.custom =
+      let
+        sshConfig = import ./config/ssh.nix;
+      in
+      {
+        inherit (sshConfig.ssh) bitwardenAgent homelabIdentityFile homelabUser;
+        inherit (sshConfig) homelabHosts;
+      };
 
     zsh = {
       enable = true;
@@ -176,6 +178,9 @@ in
       enable = true;
       package = null;
     };
+
+    # Headless LM Studio daemon (llmster) and lms CLI — personal profile only.
+    llmster.enable = config.homelab.profile.isPersonal;
   };
 
   gtk.gtk4.theme = null;
@@ -189,9 +194,6 @@ in
   # Conservative approach using only confirmed working targets
   # Based on applications we have configured and Stylix documentation
   stylix.targets = {
-    # Terminal Applications - Carefully managed due to custom configs
-    alacritty.enable = false; # DISABLED: Complex custom config conflicts with Stylix
-
     # Development Tools - Core supported targets
     neovim = {
       enable = true; # ENABLED: Well-supported by Stylix
@@ -227,61 +229,77 @@ in
   };
 
   # Install shell helper scripts and profile-aware rebuild/update wrappers.
-  home.file = (builtins.listToAttrs [
-    (mkRebuildWrapper "bin/rebuild" "")
-    (mkRebuildWrapper "bin/rebuild-work" "--work")
-    (mkRebuildWrapper "bin/rebuild-personal" "--personal")
-    (mkUpdateWrapper "bin/update")
-  ]);
+  home.file = (
+    builtins.listToAttrs [
+      (mkRebuildWrapper "bin/rebuild" "")
+      (mkRebuildWrapper "bin/rebuild-work" "--work")
+      (mkRebuildWrapper "bin/rebuild-personal" "--personal")
+      (mkUpdateWrapper "bin/update")
+    ]
+  );
+
+  # Expose alias-backed helper scripts at stable XDG paths so already-open shells
+  # never hold /nix/store paths that disappear after updates + garbage collection.
+  xdg.dataFile = {
+    "dotfiles/scripts/alias-cheatsheet.sh".source = ./scripts/alias-cheatsheet.sh;
+    "dotfiles/scripts/ccusage-summary".source = pkgs.writeShellScript "ccusage-summary" ''
+      exec ${pkgs.python3}/bin/python3 ${./scripts/ccusage-summary.py} "$@"
+    '';
+    "dotfiles/scripts/cleanup-system.sh".source = ./scripts/cleanup-system.sh;
+    "dotfiles/scripts/git-fuzzy-checkout.sh".source = ./scripts/git-fuzzy-checkout.sh;
+    "dotfiles/scripts/git-fuzzy-log.sh".source = ./scripts/git-fuzzy-log.sh;
+    "dotfiles/scripts/git-fuzzy-stash.sh".source = ./scripts/git-fuzzy-stash.sh;
+    "dotfiles/scripts/system-rollback.sh".source = ./scripts/system-rollback.sh;
+  };
 
   # Build the native screenshot utility after Home Manager has written files.
   # Keep the Bash implementation available if this Mac has no working Swift
   # compiler (for example, when Xcode Command Line Tools are not installed).
   home.activation.buildScreenshotUtility = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    mkdir -p "$HOME/bin"
-    SWIFT_COMPILER=""
-    SWIFT_SDK=""
-    if [ -d /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk ]; then
-      SWIFT_SDK=/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk
-    elif [ -d /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk ]; then
-      SWIFT_SDK=/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk
-    fi
+        mkdir -p "$HOME/bin"
+        SWIFT_COMPILER=""
+        SWIFT_SDK=""
+        if [ -d /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk ]; then
+          SWIFT_SDK=/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk
+        elif [ -d /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk ]; then
+          SWIFT_SDK=/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk
+        fi
 
-    if [ -x /Library/Developer/CommandLineTools/usr/bin/swiftc ]; then
-      SWIFT_COMPILER=/Library/Developer/CommandLineTools/usr/bin/swiftc
-    elif [ -x /usr/bin/swiftc ]; then
-      SWIFT_COMPILER=/usr/bin/swiftc
-    elif command -v swiftc >/dev/null 2>&1; then
-      SWIFT_COMPILER=$(command -v swiftc)
-    fi
+        if [ -x /Library/Developer/CommandLineTools/usr/bin/swiftc ]; then
+          SWIFT_COMPILER=/Library/Developer/CommandLineTools/usr/bin/swiftc
+        elif [ -x /usr/bin/swiftc ]; then
+          SWIFT_COMPILER=/usr/bin/swiftc
+        elif command -v swiftc >/dev/null 2>&1; then
+          SWIFT_COMPILER=$(command -v swiftc)
+        fi
 
-    COMPILED=0
-    if [ -n "$SWIFT_COMPILER" ]; then
-      SDK_ARG=()
-      if [ -n "$SWIFT_SDK" ]; then
-        SDK_ARG=(-sdk "$SWIFT_SDK")
-      fi
-      if env -u DEVELOPER_DIR -u SDKROOT "$SWIFT_COMPILER" "''${SDK_ARG[@]}" -O ${./scripts/screenshots/capture-and-copy-screenshot.swift} \
-        -o "$HOME/bin/capture-and-copy-screenshot" 2>/dev/null; then
-        chmod +x "$HOME/bin/capture-and-copy-screenshot"
-        COMPILED=1
-      fi
-    fi
+        COMPILED=0
+        if [ -n "$SWIFT_COMPILER" ]; then
+          SDK_ARG=()
+          if [ -n "$SWIFT_SDK" ]; then
+            SDK_ARG=(-sdk "$SWIFT_SDK")
+          fi
+          if env -u DEVELOPER_DIR -u SDKROOT "$SWIFT_COMPILER" "''${SDK_ARG[@]}" -O ${./scripts/screenshots/capture-and-copy-screenshot.swift} \
+            -o "$HOME/bin/capture-and-copy-screenshot" 2>/dev/null; then
+            chmod +x "$HOME/bin/capture-and-copy-screenshot"
+            COMPILED=1
+          fi
+        fi
 
-    if [ "$COMPILED" -ne 1 ]; then
-      echo "warning: Swift compiler unavailable or compilation failed; installing shell screenshot fallback"
-      cat <<'EOF' > "$HOME/bin/capture-and-copy-screenshot"
-#!/usr/bin/env bash
-set -euo pipefail
-SHOT_DIR="$HOME/Screenshots"
-mkdir -p "$SHOT_DIR"
-FILE="$SHOT_DIR/Screenshot $(date '+%Y-%m-%d at %H.%M.%S').png"
-if /usr/sbin/screencapture -i -x "$FILE" && [ -s "$FILE" ]; then
-  osascript -e "set the clipboard to (read (POSIX file \"$FILE\") as «class PNG »)" 2>/dev/null || true
-  afplay "/System/Library/Components/CoreAudio.component/Contents/SharedSupport/SystemSounds/system/Screen Capture.aif" 2>/dev/null || true
-fi
-EOF
-      chmod +x "$HOME/bin/capture-and-copy-screenshot"
+        if [ "$COMPILED" -ne 1 ]; then
+          echo "warning: Swift compiler unavailable or compilation failed; installing shell screenshot fallback"
+          cat <<'EOF' > "$HOME/bin/capture-and-copy-screenshot"
+    #!/usr/bin/env bash
+    set -euo pipefail
+    SHOT_DIR="$HOME/Screenshots"
+    mkdir -p "$SHOT_DIR"
+    FILE="$SHOT_DIR/Screenshot $(date '+%Y-%m-%d at %H.%M.%S').png"
+    if /usr/sbin/screencapture -i -x "$FILE" && [ -s "$FILE" ]; then
+      osascript -e "set the clipboard to (read (POSIX file \"$FILE\") as «class PNG »)" 2>/dev/null || true
+      afplay "/System/Library/Components/CoreAudio.component/Contents/SharedSupport/SystemSounds/system/Screen Capture.aif" 2>/dev/null || true
     fi
+    EOF
+          chmod +x "$HOME/bin/capture-and-copy-screenshot"
+        fi
   '';
 }

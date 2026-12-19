@@ -7,13 +7,17 @@
 # - Sets fullscreen launch behavior
 # - Attaches to the tmux "main" session on startup
 #
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 {
   xdg.configFile."ghostty/config".text = ''
-    # Theme & Appearance (Hard contrast Gruvbox)
+    # Theme & Appearance (Hard contrast Gruvbox; solid background in fullscreen avoids Metal backdrop blur)
     theme = "Gruvbox Dark Hard"
-    background-opacity = 0.92
-    background-blur-radius = 20
+    background-opacity = 1
 
     # Window Management (Native macOS Space Fullscreen)
     fullscreen = true
@@ -30,6 +34,9 @@
     font-size = 16
     adjust-box-thickness = 1
     font-thicken = true
+
+    # Clipboard & Selection
+    copy-on-select = clipboard
 
     # Auto-launch tmux, but keep a shell available if it exits or fails.
     # Herdr runs in Herdr.app, so Ghostty does not start the Herdr TUI.

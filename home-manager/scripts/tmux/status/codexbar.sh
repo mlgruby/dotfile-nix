@@ -20,8 +20,9 @@ CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/tmux"
 [ -d "$CACHE_DIR" ] || { mkdir -p "$CACHE_DIR" && chmod 700 "$CACHE_DIR" 2>/dev/null || true; }
 CACHE_FILE="${CODEXBAR_STATUS_CACHE_FILE:-$CACHE_DIR/codexbar_status.cache}"
 LOCK_DIR="${CACHE_FILE}.lock"
-# 5 minutes: one refresh runs codex, agy and ccusage (~3.7 s CPU, ~950 MB peak).
-CACHE_AGE_LIMIT=300
+# 10 minutes on AC, 20 minutes on battery: one refresh runs codex, agy and ccusage (~3.7 s CPU, ~950 MB peak).
+CACHE_AGE_LIMIT=600
+BATTERY_CACHE_AGE_LIMIT=1200
 
 GREEN="#b8bb26"
 AMBER="#fabd2f"
@@ -395,9 +396,17 @@ tmux_status_collect_codexbar() {
     mtime=$(file_mtime "$CACHE_FILE")
   fi
 
+  local age_limit="$CACHE_AGE_LIMIT"
+  if [ -f "$CACHE_FILE" ] && (( now - mtime > CACHE_AGE_LIMIT )) && (( now - mtime <= BATTERY_CACHE_AGE_LIMIT )); then
+    # Stretch refreshes to 20 min while on battery power.
+    if pmset -g ps 2>/dev/null | grep -q "Battery Power"; then
+      age_limit="$BATTERY_CACHE_AGE_LIMIT"
+    fi
+  fi
+
   # Quota refreshes can make provider calls, so tmux always returns immediately.
-  # The lock prevents its five-second redraw from spawning duplicate refreshes.
-  if [ ! -f "$CACHE_FILE" ] || (( now - mtime > CACHE_AGE_LIMIT )); then
+  # The lock prevents redraws from spawning duplicate refreshes.
+  if [ ! -f "$CACHE_FILE" ] || (( now - mtime > age_limit )); then
     if [ -d "$LOCK_DIR" ]; then
       local lock_mtime
       lock_mtime=$(file_mtime "$LOCK_DIR")

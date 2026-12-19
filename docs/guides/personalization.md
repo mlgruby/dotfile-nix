@@ -50,19 +50,6 @@ xdg.configFile."ghostty/config".text = ''
 '';
 ```
 
-**Alacritty Configuration** (secondary terminal):
-
-```nix
-# In home-manager/modules/alacritty/default.nix
-programs.alacritty.settings = {
-  window.opacity = 0.85;
-  font = {
-    size = 12.0;
-    normal = { family = "JetBrainsMono Nerd Font"; style = "Regular"; };
-  };
-};
-```
-
 **Starship Prompt**:
 
 ```toml
@@ -336,7 +323,7 @@ Set custom environment variables:
 programs.zsh.sessionVariables = {
   EDITOR = "nvim";
   BROWSER = "brave";
-  TERMINAL = "alacritty";
+  TERMINAL = "ghostty";
   
   # Custom variables
   MY_PROJECT_DIR = "$HOME/Development/my-project";

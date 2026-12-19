@@ -48,14 +48,6 @@
   userConfig,
   ...
 }:
-let
-  # nix-darwin owns /Applications/Nix Apps. Expose Nix-packaged GUI bundles
-  # without evaluating/realizing every derivation path in home.packages (avoids IFD).
-  homeCfg = config.home-manager.users.${userConfig.username};
-  guiPackages = lib.optional (
-    homeCfg.programs.alacritty.enable && homeCfg.programs.alacritty.package != null
-  ) homeCfg.programs.alacritty.package;
-in
 {
   # Set correct GID for nixbld group
   ids.gids.nixbld = 350;
@@ -80,7 +72,7 @@ in
     pkgs.readline # Line editing
     pkgs.sqlite # Database
     pkgs.zlib # Compression
-  ] ++ guiPackages;
+  ];
 
   # Networking Configuration
   networking = {
@@ -94,47 +86,26 @@ in
   # This makes apps appear in Spotlight and Finder
   system = {
     activationScripts = {
-      xcodeCheck.text = ''
-        echo "Setting up development tools (Xcode Check)..."
-
-        # Xcode Command Line Tools Check
-        # Required for many development tools
+      preActivation.text = lib.mkAfter ''
         if ! xcode-select -p &> /dev/null; then
-          echo "⚠️  Xcode Command Line Tools not found"
-          echo "Please install them using: xcode-select --install"
-          # Consider if exiting with 1 is appropriate here, or just a warning.
-          # For now, let's keep it as an error that halts activation.
+          echo "⚠️  Xcode Command Line Tools not found" >&2
+          echo "Please install them using: xcode-select --install" >&2
           exit 1
-        else
-          echo "✓ Xcode Command Line Tools installed"
-        fi
-      '';
-
-      setDefaultBrowser.text = ''
-        echo "🌐 Setting Google Chrome as default browser..."
-
-        if ! [ -d "/Applications/Google Chrome.app" ]; then
-          echo "⚠️  Google Chrome not found, skipping default browser setup"
-          echo "   Chrome will be installed via Homebrew on next rebuild"
-        elif command -v defaultbrowser >/dev/null 2>&1; then
-          defaultbrowser chrome
-          echo "✓ Google Chrome set as default browser"
-        else
-          echo "⚠️  defaultbrowser utility not found, skipping default browser setup"
-          echo "   Install it separately if you want rebuilds to set the default browser"
         fi
       '';
 
       # nix-darwin skips user LaunchAgent cleanup when launchd.user.agents is empty ({}).
       # Ensure any previously generated org.nixos.* user LaunchAgents are unloaded and removed.
-      cleanupOrphanedUserLaunchAgents.text = ''
-        user_home="/Users/${userConfig.username}"
-        for plist in "$user_home"/Library/LaunchAgents/org.nixos.*.plist; do
-          [[ -e "$plist" ]] || continue
-          echo "removing orphaned user service $(basename "$plist" .plist)" >&2
-          launchctl asuser "$(id -u -- ${userConfig.username})" sudo --user=${userConfig.username} -- launchctl unload "$plist" 2>/dev/null || true
-          rm -f "$plist"
-        done
+      postActivation.text = lib.mkAfter ''
+        if [[ ! -v DRY_RUN ]]; then
+          user_home="/Users/${userConfig.username}"
+          for plist in "$user_home"/Library/LaunchAgents/org.nixos.*.plist; do
+            [[ -e "$plist" ]] || continue
+            echo "removing orphaned user service $(basename "$plist" .plist)" >&2
+            launchctl asuser "$(id -u -- ${userConfig.username})" sudo --user=${userConfig.username} -- launchctl unload "$plist" 2>/dev/null || true
+            rm -f "$plist"
+          done
+        fi
       '';
     };
 

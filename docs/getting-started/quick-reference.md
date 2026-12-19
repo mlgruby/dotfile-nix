@@ -280,8 +280,8 @@ awsc
 # Primary terminal config (Ghostty)
 vim ~/dotfile/home-manager/modules/ghostty.nix
 
-# Secondary terminal config (Alacritty)
-vim ~/dotfile/home-manager/modules/alacritty/default.nix
+# Ghostty terminal config
+vim ~/dotfile/home-manager/modules/ghostty.nix
 ```
 
 ### Configuration Files

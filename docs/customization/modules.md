@@ -41,7 +41,7 @@ Guide to understanding, customizing, and creating modules in your Nix Darwin con
    ```nix
    # User-level configuration
    { config, pkgs, ... }: {
-     programs.alacritty = {
+     programs.ghostty = {
        enable = true;
        settings = {
          # Configuration
@@ -68,10 +68,10 @@ Guide to understanding, customizing, and creating modules in your Nix Darwin con
 2. **Modify Settings**
 
    ```nix
-   programs.alacritty = {
+   programs.ghostty = {
      settings = {
-       window.opacity = 0.95;
-       font.size = 14;
+       background-opacity = 0.95;
+       font-size = 14;
      };
    };
    ```

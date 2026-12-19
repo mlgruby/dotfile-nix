@@ -1,18 +1,18 @@
 { pkgs, ... }: {
   # Lightweight, Dev Container-optimized package set
   home.packages = with pkgs; [
-    eza          # Modern replacements for ls
-    bat          # Modern replacement for cat
-    fzf          # Fuzzy command-line finder
-    zoxide       # Smart cd command (z/zi)
-    ripgrep      # Blazing fast grep replacement
-    jq           # JSON processor
-    tmux         # Terminal multiplexer
-    direnv       # Load/unload env variables based on directory
-    starship     # Minimal, blazing-fast prompt
-    fastfetch    # System informational fetch tool
-    glow         # Terminal Markdown renderer
-    tldr         # Quick command summaries (RTFM)
+    eza # Modern replacements for ls
+    bat # Modern replacement for cat
+    fzf # Fuzzy command-line finder
+    zoxide # Smart cd command (z/zi)
+    ripgrep # Blazing fast grep replacement
+    jq # JSON processor
+    tmux # Terminal multiplexer
+    direnv # Load/unload env variables based on directory
+    starship # Minimal, blazing-fast prompt
+    fastfetch # System informational fetch tool
+    glow # Terminal Markdown renderer
+    tldr # Quick command summaries (RTFM)
   ];
 
   programs = {

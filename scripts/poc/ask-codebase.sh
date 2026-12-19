@@ -36,6 +36,5 @@ exec pi \
   --no-builtin-tools \
   --extension npm:pi-mcp-extension \
   --skill .pi/skills/analyst-code-answers/SKILL.md \
-  --model "${PI_ANALYST_MODEL:-lmstudio/google/gemma-4-26b-a4b}" \
   --print \
   "$question"

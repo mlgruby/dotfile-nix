@@ -30,22 +30,20 @@
     http-connections = 10;
     download-buffer-size = 536870912; # 512 MiB for large binary cache fetches
 
-    # Substituters for binary cache (performance critical)
-    substituters = [
-      "https://cache.nixos.org/"
+    # Additional substituters (nix-darwin already includes https://cache.nixos.org/
+    # and its public key by default; using extra-* avoids duplicate entries).
+    extra-substituters = [
       "https://nix-community.cachix.org"
       "https://nixpkgs-unfree.cachix.org"
     ];
 
-    trusted-public-keys = [
-      "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
+    extra-trusted-public-keys = [
       "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
       "nixpkgs-unfree.cachix.org-1:hqvoInulhbV4nJ9yJOEr+4wxhDV4xq2d1DK7S6Nj6rs="
     ];
 
-    # Trust specific users
+    # Trust the primary user (nix-darwin already includes "root" by default).
     trusted-users = [
-      "root"
       userConfig.username
     ];
 

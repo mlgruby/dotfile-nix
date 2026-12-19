@@ -24,40 +24,45 @@
 # - All bottom settings now managed through Home Manager
 # - TOML structure matches previous manual configuration
 
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
   programs.bottom = {
     enable = true;
-    
+
     settings = {
       flags = {
         # Display settings
-        basic = false;                          # Use full interface, not basic mode
-        celsius = true;                         # Show temperatures in Celsius
-        tree = false;                          # Don't show process tree by default
-        
+        basic = false; # Use full interface, not basic mode
+        celsius = true; # Show temperatures in Celsius
+        tree = false; # Don't show process tree by default
+
         # Update and performance
-        rate = 1000;                           # Update rate in milliseconds (1 second)
-        
+        rate = 1000; # Update rate in milliseconds (1 second)
+
         # Interface options
-        left_legend = true;                    # Show legend on left side for CPU
-        use_old_network_legend = false;       # Use new network legend format
-        hide_time = false;                     # Show time information
-        show_table_scroll_position = true;    # Show scroll position in tables
-        disable_click = false;                 # Enable mouse interactions
-        
+        left_legend = true; # Show legend on left side for CPU
+        use_old_network_legend = false; # Use new network legend format
+        hide_time = false; # Show time information
+        show_table_scroll_position = true; # Show scroll position in tables
+        disable_click = false; # Enable mouse interactions
+
         # Process management
-        group_processes = false;               # Don't group processes by default
-        case_sensitive = false;                # Case-insensitive search
-        whole_word = false;                    # Allow partial word matching
-        regex = false;                         # Use simple search, not regex
-        
+        group_processes = false; # Don't group processes by default
+        case_sensitive = false; # Case-insensitive search
+        whole_word = false; # Allow partial word matching
+        regex = false; # Use simple search, not regex
+
         # Default view settings
-        default_widget_type = "proc";          # Start with process widget
-        expanded_on_startup = true;            # Start with expanded view
+        default_widget_type = "proc"; # Start with process widget
+        expanded_on_startup = true; # Start with expanded view
       };
-      
+
       # Note: Colors automatically managed by Stylix
       # Original color configuration removed to use system-wide theming
     };

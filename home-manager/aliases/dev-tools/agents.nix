@@ -1,9 +1,9 @@
 # home-manager/aliases/dev-tools/agents.nix
 #
 # Aliases for interactive coding agents and agent CLIs.
-{ pkgs, ... }:
+{ scriptsDir, ... }:
 let
-  ccusageSummary = "${pkgs.python3}/bin/python3 ${../../scripts/ccusage-summary.py}";
+  ccusageSummary = "\"${scriptsDir}/ccusage-summary\"";
 in
 {
   # Claude Code

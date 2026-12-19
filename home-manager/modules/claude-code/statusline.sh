@@ -18,7 +18,7 @@
 # Presentation: gruvbox truecolor with the same hex values as codexbar.sh, so
 # the statusline and the tmux bar directly above it share one palette instead of
 # stacking two different greens. Glyphs assume JetBrainsMono Nerd Font, which
-# fonts.nix installs and ghostty.nix/alacritty select.
+# fonts.nix configures and ghostty.nix selects.
 set -euo pipefail
 
 input=$(cat)

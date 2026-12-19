@@ -22,48 +22,53 @@
 #
 # Integration:
 # - Works with Stylix (uses system fonts)
-# - Optimized for Alacritty terminal
+# - Optimized for Ghostty terminal
 # - Supports Starship prompt icons
 #
 # Note:
 # - No packages installed here (all via Homebrew)
 # - Focus on configuration and optimization
 
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
   # Home Manager font configuration
   fonts = {
     fontconfig = {
       enable = true;
-      
+
       # Default font families (all fonts installed via Homebrew)
       defaultFonts = {
-        sansSerif = [ 
-            "Inter"                    # Primary UI font (via Homebrew)
-            "Source Sans 3"            # Adobe sans-serif (via Homebrew)
-            "SF Pro Display"           # macOS system font
-            "Helvetica Neue"           # macOS fallback
-            "Arial"                    # Universal fallback
+        sansSerif = [
+          "Inter" # Primary UI font (via Homebrew)
+          "Source Sans 3" # Adobe sans-serif (via Homebrew)
+          "SF Pro Display" # macOS system font
+          "Helvetica Neue" # macOS fallback
+          "Arial" # Universal fallback
         ];
-        serif = [ 
-            "Source Serif 4"           # Primary serif (via Homebrew)
-            "Iowan Old Style"          # macOS serif
-            "Georgia"                  # Universal serif
-            "Times New Roman"          # Universal fallback
+        serif = [
+          "Source Serif 4" # Primary serif (via Homebrew)
+          "Iowan Old Style" # macOS serif
+          "Georgia" # Universal serif
+          "Times New Roman" # Universal fallback
         ];
-        monospace = [ 
-          "JetBrainsMono NFM"        # Primary coding, no ligatures
-          "FiraCode Nerd Font"       # Alternative with ligatures (via Homebrew)
-          "Hack Nerd Font"           # Clean option (via Homebrew)
-          "SauceCodePro Nerd Font"   # Adobe Source Code Pro (via Homebrew)
-          "SF Mono"                  # macOS system mono
-          "Menlo"                    # macOS fallback mono
-          "Monaco"                   # Classic macOS mono
+        monospace = [
+          "JetBrainsMono NFM" # Primary coding, no ligatures
+          "FiraCode Nerd Font" # Alternative with ligatures (via Homebrew)
+          "Hack Nerd Font" # Clean option (via Homebrew)
+          "SauceCodePro Nerd Font" # Adobe Source Code Pro (via Homebrew)
+          "SF Mono" # macOS system mono
+          "Menlo" # macOS fallback mono
+          "Monaco" # Classic macOS mono
         ];
-        emoji = [ 
-          "Apple Color Emoji"        # macOS native emoji
-          "Noto Color Emoji"         # Cross-platform fallback
+        emoji = [
+          "Apple Color Emoji" # macOS native emoji
+          "Noto Color Emoji" # Cross-platform fallback
         ];
       };
     };
@@ -75,7 +80,7 @@
     TERMINAL_FONT = "JetBrainsMono NFM";
     EDITOR_FONT = "JetBrainsMono NFM";
     UI_FONT = "Inter";
-    
+
     # Font rendering optimization
     FREETYPE_PROPERTIES = "truetype:interpreter-version=40";
   };
@@ -184,23 +189,23 @@
     # Font reference documentation
     ".config/fonts/homebrew-fonts.md".text = ''
       # Homebrew Font Collection
-      
+
       All fonts managed via Homebrew for optimal macOS integration.
-      
+
              ## Primary Fonts:
        - JetBrainsMono NFM (coding/terminal)
        - Inter (UI/sans-serif)  
        - Source Serif 4 (documents)
-      
+
       ## Alternative Coding Fonts:
       - FiraCode Nerd Font (ligatures)
       - Hack Nerd Font (clean)
       - SauceCodePro Nerd Font
       - UbuntuMono Nerd Font
-      
+
       ## Installation:
       All fonts installed automatically via darwin-rebuild through Homebrew casks.
-      
+
       ## Configuration:
       - Stylix: Uses system fonts (package = null)
       - Fontconfig: Optimized for macOS rendering
@@ -211,25 +216,25 @@
     ".config/fonts/test-fonts.sh".text = ''
       #!/usr/bin/env bash
       # Font testing for Homebrew-installed fonts
-      
+
       echo "=== Homebrew Font Test ==="
       echo "🎨 Nerd Font Icons:"
       echo "  Files:     "
       echo "  Git:      "
       echo "  Languages:       "
       echo
-      
+
       echo "💻 Coding Symbols:"
       echo "  Operators: == != <= >= && || ??"
       echo "  Arrows: → ← ↑ ↓ ⇒ ⇐"
       echo
-      
+
              echo "📝 Typography:"
        echo "  Sans: Inter font sample (UI)"
        echo "  Serif: Source Serif 4 sample (documents)"
         echo "  Mono: JetBrainsMono NFM sample (code)"
       echo
-      
+
       echo "Available Homebrew Fonts:"
       ls /opt/homebrew/Caskroom/ | grep font | head -10
     '';

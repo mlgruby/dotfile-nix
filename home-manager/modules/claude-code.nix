@@ -52,7 +52,11 @@ let
     model = cfg.model;
     effortLevel = cfg.effortLevel;
     autoCompactEnabled = true;
-    availableModels = [ "sonnet" "opus" "haiku" ];
+    availableModels = [
+      "sonnet"
+      "opus"
+      "haiku"
+    ];
 
     enabledPlugins = {
       "superpowers@claude-plugins-official" = true;
