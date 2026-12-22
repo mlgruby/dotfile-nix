@@ -61,6 +61,29 @@ let
       };
       auto_install_extensions = lib.genAttrs extensions (_: true);
 
+      # Skip heavy Rust, Python and Nix build/cache folders while keeping Zed's standard exclusions.
+      file_scan_exclusions = [
+        "**/.git"
+        "**/.svn"
+        "**/.hg"
+        "**/CVS"
+        "**/.DS_Store"
+        "**/Thumbs.db"
+        "**/.classpath"
+        "**/.settings"
+        "**/target"
+        "**/__pycache__"
+        "**/.pytest_cache"
+        "**/.venv"
+        "**/result"
+      ];
+
+      # Use the nixd binary managed by Home Manager instead of missing nil.
+      languages.Nix.language_servers = [
+        "nixd"
+        "!nil"
+      ];
+
       # Registry identifiers only. Authentication and server configuration are
       # local to Zed/the external agent, and are never imported during Nix evaluation.
       agent_servers = {
