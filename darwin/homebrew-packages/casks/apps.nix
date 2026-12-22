@@ -11,7 +11,7 @@
   # "antigravity-ide"
   "steipete/tap/codexbar"
   "discord"
-  "fballiano/tap/drivecraft"
+  "drivecraft"
   "google-chrome"
   # "insync"
   "keka"
