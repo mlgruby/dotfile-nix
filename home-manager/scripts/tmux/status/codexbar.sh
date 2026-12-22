@@ -20,9 +20,8 @@ CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/tmux"
 [ -d "$CACHE_DIR" ] || { mkdir -p "$CACHE_DIR" && chmod 700 "$CACHE_DIR" 2>/dev/null || true; }
 CACHE_FILE="${CODEXBAR_STATUS_CACHE_FILE:-$CACHE_DIR/codexbar_status.cache}"
 LOCK_DIR="${CACHE_FILE}.lock"
-# 10 minutes on AC, 20 minutes on battery: one refresh runs codex, agy and ccusage (~3.7 s CPU, ~950 MB peak).
-CACHE_AGE_LIMIT=600
-BATTERY_CACHE_AGE_LIMIT=1200
+# Refresh AI usage every minute regardless of power source.
+CACHE_AGE_LIMIT=60
 
 GREEN="#b8bb26"
 AMBER="#fabd2f"
@@ -240,7 +239,11 @@ format_codex_quota() {
 read_agy_usage() {
   # `/usage` is a read-only Antigravity command that refreshes the provider's
   # quota snapshot. It emits structured data without starting an agent turn.
-  agy -p '/usage' --output-format json 2>/dev/null || printf '{}'
+  if command -v timeout >/dev/null 2>&1; then
+    timeout -k 3 20 agy -p '/usage' --output-format json 2>/dev/null || printf '{}'
+  else
+    agy -p '/usage' --output-format json 2>/dev/null || printf '{}'
+  fi
 }
 
 cost_color() {
@@ -266,12 +269,16 @@ read_claude_cost() {
   # token-based estimate for newer models (e.g. claude-opus-5-5 / sonnet-5-5)
   # when offline.
   if command -v timeout >/dev/null 2>&1; then
-    raw_json=$(timeout 12 ccusage claude daily --json --since "$since_date" 2>/dev/null || true)
+    raw_json=$(timeout -k 3 12 ccusage claude daily --json --since "$since_date" 2>/dev/null || true)
   else
     raw_json=$(ccusage claude daily --json --since "$since_date" 2>/dev/null || true)
   fi
   if [ -z "$raw_json" ] || ! printf '%s' "$raw_json" | jq -e . >/dev/null 2>&1; then
-    raw_json=$(ccusage claude daily --json --offline --since "$since_date" 2>/dev/null || echo '{}')
+    if command -v timeout >/dev/null 2>&1; then
+      raw_json=$(timeout -k 3 12 ccusage claude daily --json --offline --since "$since_date" 2>/dev/null || echo '{}')
+    else
+      raw_json=$(ccusage claude daily --json --offline --since "$since_date" 2>/dev/null || echo '{}')
+    fi
   fi
   raw_cost=$(printf '%s' "$raw_json" |
     jq -r --arg today "$today" '
@@ -396,17 +403,9 @@ tmux_status_collect_codexbar() {
     mtime=$(file_mtime "$CACHE_FILE")
   fi
 
-  local age_limit="$CACHE_AGE_LIMIT"
-  if [ -f "$CACHE_FILE" ] && (( now - mtime > CACHE_AGE_LIMIT )) && (( now - mtime <= BATTERY_CACHE_AGE_LIMIT )); then
-    # Stretch refreshes to 20 min while on battery power.
-    if pmset -g ps 2>/dev/null | grep -q "Battery Power"; then
-      age_limit="$BATTERY_CACHE_AGE_LIMIT"
-    fi
-  fi
-
   # Quota refreshes can make provider calls, so tmux always returns immediately.
   # The lock prevents redraws from spawning duplicate refreshes.
-  if [ ! -f "$CACHE_FILE" ] || (( now - mtime > age_limit )); then
+  if [ ! -f "$CACHE_FILE" ] || (( now - mtime >= CACHE_AGE_LIMIT )); then
     if [ -d "$LOCK_DIR" ]; then
       local lock_mtime
       lock_mtime=$(file_mtime "$LOCK_DIR")

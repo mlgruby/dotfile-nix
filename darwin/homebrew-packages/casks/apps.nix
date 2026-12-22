@@ -20,7 +20,6 @@
   "obsidian"
   "slack"
   # "spotify"
-  "crmne/tap/zapfast"
   # "steam"
   # "agentsview"
 ]

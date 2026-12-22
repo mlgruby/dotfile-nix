@@ -37,6 +37,7 @@ check_no_matches() {
 }
 
 docs_scope=(
+  AGENTS.md
   README.md
   SCRIPTS_QUICKSTART.md
   docs
@@ -45,6 +46,7 @@ docs_scope=(
 )
 
 repo_guidance_scope=(
+  AGENTS.md
   README.md
   .github/copilot-instructions.md
   docs

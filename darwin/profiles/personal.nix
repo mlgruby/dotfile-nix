@@ -4,7 +4,11 @@
 # in darwin/homebrew-packages/; personal-only additions or removals belong here.
 
 (import ./lib.nix).mkProfile {
-  extraCasks = [ "antigravity" ];
+  extraCasks = [
+    "antigravity"
+    "steam"
+    "whatsapp"
+  ];
   masApps.Amphetamine = 937984704;
   # Example:
   # removeCasks = [ "microsoft-office" "slack" ];

@@ -39,7 +39,7 @@ const SEPARATOR = "\u{e0b2}"; // powerline left-pointing solid arrow
 // Match tmux status-interval (30s) when focused and back off further when
 // another app is in front.
 const REFRESH_MS = 30000;
-const IDLE_REFRESH_MS = 120000; // the same, with another app in front
+const IDLE_REFRESH_MS = 60000; // the same, with another app in front
 const FONT = "JetBrainsMono NFM"; // Nerd Font glyphs used by the script
 // The status-left.sh segments that belong in this bar: the next meeting
 // and PRs waiting on your review. The tmux session name is left out (the
