@@ -118,6 +118,7 @@ in
     ./modules/programs/jq.nix
     ./modules/programs/bottom.nix
     ./modules/lazygit.nix
+    ./modules/zed.nix
     ./modules/ghostty.nix
     ./modules/herdr.nix
     ./modules/karabiner
