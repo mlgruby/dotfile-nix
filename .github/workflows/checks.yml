@@ -15,32 +15,28 @@ concurrency:
 
 jobs:
   validate:
-    runs-on: macos-15
+    runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Install check tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq jq ripgrep shellcheck zsh python3
+
       - name: Install Nix
         uses: DeterminateSystems/determinate-nix-action@v3
 
-      - name: Setup Magic Nix Cache
-        uses: DeterminateSystems/magic-nix-cache-action@v15
-
-      # Stylix reads its base16 scheme file from the base16-schemes package
-      # at evaluation time (import from derivation). `nix flake check
-      # --no-build` cannot fetch that package on an empty store, so this
-      # evaluation, which can build, puts it in the store first.
-      - name: Fetch Stylix scheme for evaluation
+      # Run portable guardrails, shell/Zsh syntax checks, Nix helper/policy/package
+      # ownership evals, and Herdr unit tests on ubuntu-latest to avoid macOS runner
+      # queue outages. Run `./scripts/testing/pre-pr-check.sh --build` locally on
+      # macOS for full aarch64-darwin flake checks and builds.
+      - name: Run portable pre-PR checks
         run: |
-          for host in satya-pmbp satya-wmbp; do
-            nix eval --raw ".#darwinConfigurations.${host}.config.lib.stylix.colors.base00"
-            echo
+          ./scripts/testing/onboarding-smoke.sh --strict-shellcheck --skip-flake-check
+          shopt -s nullglob
+          for zsh_file in home-manager/scripts/*.zsh devcontainer-shell/*.zsh; do
+            zsh -n "$zsh_file"
           done
-
-      # The same suite that contributors run before a PR.
-      - name: Run pre-PR checks
-        run: nix develop --command ./scripts/testing/pre-pr-check.sh
-
-      - name: Build flake checks (main only)
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: nix flake check --option sandbox relaxed
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s home-manager/modules/herdr

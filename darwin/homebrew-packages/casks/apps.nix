@@ -20,6 +20,7 @@
   "obsidian"
   "slack"
   # "spotify"
+  "whatsapp"
   # "steam"
   # "agentsview"
 ]

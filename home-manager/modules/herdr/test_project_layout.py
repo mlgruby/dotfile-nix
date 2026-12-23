@@ -17,7 +17,10 @@ spec.loader.exec_module(layout)
 
 class LayoutTests(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(prefix='herdr-layout-', dir='/private/tmp')
+        self.temp = tempfile.TemporaryDirectory(
+            prefix='herdr-layout-',
+            dir='/private/tmp' if Path('/private/tmp').is_dir() else None,
+        )
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.work = self.root / 'Work'
