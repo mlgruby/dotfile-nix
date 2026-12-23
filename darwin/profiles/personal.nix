@@ -7,7 +7,6 @@
   extraCasks = [
     "antigravity"
     "steam"
-    "whatsapp"
   ];
   masApps.Amphetamine = 937984704;
   # Example:
